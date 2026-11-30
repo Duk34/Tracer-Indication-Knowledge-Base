@@ -233,6 +233,7 @@ def main() -> int:
 
     df["Target protein_ID"] = df["Target protein_ID"].astype("object")
     df["Target gene_ID"] = df["Target gene_ID"].astype("object")
+    df["Source (URL)"] = df["Source (URL)"].astype("object")
 
     report(f"Loaded {len(df)} rows from {args.input}", args.quiet)
     client = mygene.MyGeneInfo()
