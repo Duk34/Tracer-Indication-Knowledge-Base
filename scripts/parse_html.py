@@ -1,7 +1,5 @@
 """Parse the Nature HTML tables and create the integrated tracer table."""
 
-from __future__ import annotations
-
 import io
 import re
 from pathlib import Path

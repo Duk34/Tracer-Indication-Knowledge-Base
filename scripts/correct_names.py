@@ -13,8 +13,8 @@ try:
     )
 except ImportError:
     from config import (
-        INTEGRATED_TABLE,
-        INTEGRATED_TABLE_CORRECTED,
+        STEP_02_MERGED,
+        STEP_03_NAMES_CORRECTED,
         CORRECTED_NAMES,
     )
 
