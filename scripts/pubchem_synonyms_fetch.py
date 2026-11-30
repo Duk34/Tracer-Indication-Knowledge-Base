@@ -15,8 +15,8 @@ try:
     )
 except ImportError:
     from config import (
-        INTEGRATED_TABLE_SID,
-        INTEGRATED_TABLE_SYNONYMS,
+        STEP_05_PUBCHEM_SID,
+        STEP_06_SYNONYMS,
         PUBCHEM_SYNONYMS_LOG_TXT,
     )
 

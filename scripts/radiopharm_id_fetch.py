@@ -19,10 +19,10 @@ try:
     )
 except ImportError:
     from config import (
-        INTEGRATED_TABLE_PROTEIN_ID,
+        STEP_07_PROTEINS,
         RADIOPHARM_API_URL,
         RADIOPHARM_INFO_API,
-        INTEGRATED_TABLE_RADIOPHARM,
+        STEP_08_RADIOPHARM_IDS,
         RADIOPHARM_ID_LOG_TXT
     )
 

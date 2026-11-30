@@ -23,8 +23,8 @@ try:
     )
 except ImportError:
     from config import (
-        INTEGRATED_TABLE_SYNONYMS,
-        INTEGRATED_TABLE_PROTEIN_ID,
+        STEP_06_SYNONYMS,
+        STEP_07_PROTEINS,
         TARGET_ID_MAPPING,
         TARGET_ID_FILL_LOG_TXT,
     )
