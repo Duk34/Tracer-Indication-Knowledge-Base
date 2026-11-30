@@ -21,3 +21,7 @@ fi
     imageable_genome.csv \
     imageable_genome_mapped_uniprot.csv \
     fill-missing
+"$PYTHON" scripts/get_radionuclides_from_synonyms.py \
+    imageable_genome_mapped_uniprot.csv \
+    imageable_genome_mapped_radionuclides.csv \
+    fill-missing
