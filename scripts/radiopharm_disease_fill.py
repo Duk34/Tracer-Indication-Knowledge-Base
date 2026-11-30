@@ -9,7 +9,7 @@ import logging
 import re
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pandas as pd
@@ -152,16 +152,32 @@ def extract_year(indication: dict, refs: dict) -> int | None:
     return min(years) if years else None
 
 
+def is_generic_fda_search_url(url: str) -> bool:
+    parsed = urlsplit(url)
+    if (
+        parsed.hostname != "www.accessdata.fda.gov"
+        or parsed.path != "/scripts/cder/daf/index.cfm"
+    ):
+        return False
+    return any(
+        value.casefold() == "basicsearch.process"
+        for value in parse_qs(parsed.query).get("event", [])
+    )
+
+
 def extract_reference_urls(indication: dict, refs: dict) -> list[str]:
     urls = []
     for reference_id in get_reference_ids(indication):
+        has_valid_url = False
         parsed_reference_id = urlsplit(reference_id)
         if (
             parsed_reference_id.scheme in {"http", "https"}
             and parsed_reference_id.netloc
-            and reference_id not in urls
+            and not is_generic_fda_search_url(reference_id)
         ):
-            urls.append(reference_id)
+            has_valid_url = True
+            if reference_id not in urls:
+                urls.append(reference_id)
 
         reference = refs.get(reference_id, {})
         if isinstance(reference, dict):
@@ -179,8 +195,19 @@ def extract_reference_urls(indication: dict, refs: dict) -> list[str]:
         for value in reference_urls:
             url = str(value).strip()
             parsed = urlsplit(url)
-            if parsed.scheme in {"http", "https"} and parsed.netloc and url not in urls:
-                urls.append(url)
+            if (
+                parsed.scheme in {"http", "https"}
+                and parsed.netloc
+                and not is_generic_fda_search_url(url)
+            ):
+                has_valid_url = True
+                if url not in urls:
+                    urls.append(url)
+
+        if not has_valid_url and isinstance(reference, dict):
+            pmid = str(reference.get("pmid", "")).strip()
+            if pmid.isdecimal():
+                urls.append(f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/")
     return urls
 
 
@@ -192,7 +219,12 @@ def merge_source_urls(*values: object, excluded_url: str | None = None) -> str |
             continue
         for item in re.split(r"[;\r\n]+", str(value)):
             url = item.strip()
-            if url and url != excluded_url and url not in seen:
+            if (
+                url
+                and url != excluded_url
+                and not is_generic_fda_search_url(url)
+                and url not in seen
+            ):
                 seen.add(url)
                 urls.append(url)
     return "\n".join(urls) if urls else None
@@ -359,6 +391,9 @@ def main() -> int:
         result["Year"] = pd.to_numeric(
             result["Year"], errors="coerce"
         ).astype("Int64")
+    for column in ("CID", "SID"):
+        if column in result.columns:
+            result[column] = result[column].astype("Int64")
 
     duplicate_keys = ["Tracer_ID", "Disease name", "Evidence Level"]
     result["Source (URL)"] = result.groupby(
