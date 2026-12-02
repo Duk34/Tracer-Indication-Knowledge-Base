@@ -19,7 +19,7 @@ overwritten with the new name; use --keep-old-name to additionally append the ol
 Use it like this:
 python normalize_tracer_names.py -i input.csv -o output.csv
 
-eg. python normalize_tracer_names.py -i imageable_genome_sorted.csv -o imageable_genome_normalized.csv"""
+eg. python normalize_tracer_names.py -i imageable_genome_mapped_radionuclides.csv -o imageable_genome_normalized.csv"""
 
 import argparse
 import re
