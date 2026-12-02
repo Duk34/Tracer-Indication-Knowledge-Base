@@ -1,5 +1,7 @@
 """Step: fill Type, Synonyms, Source (URL) and target IDs from RadioPharm."""
 
+import logging
+
 import pandas as pd
 
 from tikb.enrich.radiopharm.client import (
@@ -10,6 +12,8 @@ from tikb.enrich.radiopharm.client import (
     new_client,
 )
 from tikb.utils import merge_ids
+
+log = logging.getLogger(__name__)
 
 
 def normalize_type(drug_type: object) -> str | None:
@@ -109,7 +113,7 @@ def add_radiopharm_data(df: pd.DataFrame) -> pd.DataFrame:
             df.at[index, "Target gene_ID"] = merge_ids(
                 row.get("Target gene_ID"), *gene_ids
             )
-            print(f"Populated {row['Tracer_ID']} ({radiopharm_id})")
+            log.info("Populated %s (%s)", row["Tracer_ID"], radiopharm_id)
 
     df["Type"] = df["Type"].map(normalize_type)
     return df

@@ -2,9 +2,11 @@
 
 Each command reads a CSV, runs one step and writes a CSV.
 Snakemake calls these commands; you can also run one by hand to test a step.
+Messages go to the terminal (stderr). Snakemake saves them in logs/ (rule `log:`).
 """
 
 import argparse
+import logging
 
 import pandas as pd
 
@@ -26,6 +28,18 @@ COMMANDS = {
 # Int64 keeps them whole numbers even when some are missing (otherwise 5793 -> 5793.0).
 ID_TYPES = {"CID": "Int64", "SID": "Int64"}
 
+# Parent of all tikb loggers: the modules use logging.getLogger(__name__),
+# e.g. "tikb.enrich.targets", so their messages end up here too.
+log = logging.getLogger("tikb")
+
+
+def setup_logging() -> None:
+    """Print tikb messages with time and level to the terminal (stderr)."""
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+    log.addHandler(handler)
+    log.setLevel(logging.INFO)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(
@@ -40,6 +54,8 @@ def main() -> None:
             "--matches", help="CSV that shows which name spelling PubChem found"
         )
     args = parser.parse_args()
+    setup_logging()
+    log.info("tikb %s: %s -> %s", args.command, args.input, args.output)
 
     df = pd.read_csv(args.input, dtype=ID_TYPES)
 
@@ -53,7 +69,7 @@ def main() -> None:
             df, matches = sid.add_sids(df)
             id_column = "SID"
         matches.to_csv(args.matches, index=False)
-        print(names.summary(matches, id_column))
+        log.info(names.summary(matches, id_column))
     elif args.command == "pubchem-synonyms":
         df = synonyms.add_synonyms(df)
     elif args.command == "target-ids":
@@ -70,7 +86,7 @@ def main() -> None:
         {column: t for column, t in ID_TYPES.items() if column in df.columns}
     )
     df.to_csv(args.output, index=False)
-    print(f"Saved {len(df)} rows to {args.output}")
+    log.info("Saved %d rows to %s", len(df), args.output)
 
 
 if __name__ == "__main__":

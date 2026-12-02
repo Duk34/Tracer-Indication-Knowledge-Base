@@ -1,11 +1,14 @@
 """Step: add the RadioPharm ID (RP...) of each tracer."""
 
+import logging
 import re
 
 import httpx
 import pandas as pd
 
 from tikb.enrich.radiopharm.client import SEARCH_URL, new_client
+
+log = logging.getLogger(__name__)
 
 
 def fetch_radiopharm_id(
@@ -18,7 +21,7 @@ def fetch_radiopharm_id(
         )
         response.raise_for_status()
     except httpx.HTTPError as error:
-        print(f"Request failed for {tracer_name}: {error}")
+        log.warning("Request failed for %s: %s", tracer_name, error)
         return None
 
     # Only accept the ID if the answer also mentions the expected radionuclide.
@@ -40,6 +43,6 @@ def add_radiopharm_ids(df: pd.DataFrame) -> pd.DataFrame:
     with new_client() as client:
         for tracer, nuclide in zip(df["Tracer_ID"], df["Radionuclide_ID"]):
             ids[tracer] = fetch_radiopharm_id(tracer, nuclide, client)
-            print(f"Radiopharm ID for {tracer}: {ids[tracer]}")
+            log.info("Radiopharm ID for %s: %s", tracer, ids[tracer])
     df["Radiopharm_ID"] = df["Tracer_ID"].map(ids)
     return df

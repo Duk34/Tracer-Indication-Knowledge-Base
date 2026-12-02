@@ -1,11 +1,14 @@
 """Translate target names (e.g. "PSMA", "SSTR") into UniProt and NCBI Gene IDs with MyGene.info."""
 
+import logging
 import re
 
 import mygene
 import pandas as pd
 
 from tikb.utils import merge_ids
+
+log = logging.getLogger(__name__)
 
 # Fallbacks for target names that MyGene cannot resolve reliably.
 # Values are semicolon-separated for protein complexes or several subunits.
@@ -123,5 +126,5 @@ def add_target_ids(df: pd.DataFrame) -> pd.DataFrame:
         )
 
     for name in dict.fromkeys(unresolved):
-        print(f"Unresolved target name: {name}")
+        log.warning("Unresolved target name: %s", name)
     return df
