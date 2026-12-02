@@ -6,17 +6,16 @@ Recognized notations are e.g. [18F]FDG, 18F-FDG, 99mTc-sestamibi, Al18F, F-18, T
 and spelled-out names like fluorine-18. Only radionuclides listed in RADIONUCLIDES are recognized.
 
 Use it like this:
-python get_radionuclides_from_synonyms.py input.csv [output.csv] [overwrite|fill-missing]
-python get_radionuclides_from_synonyms.py input.csv [overwrite|fill-missing]
+python get_radionuclides_from_synonyms.py -i input.csv -o output.csv [-m overwrite|fill-missing]
+python get_radionuclides_from_synonyms.py -i input.csv -o output.csv [-m overwrite|fill-missing]
 
-A filename is looked up in data/intermediate. Without an output argument,
-<input name>_mapped_radionuclides.csv is written next to the input.
+A bare filename is looked up / written in data/intermediate; a path is used as given.
 Mode "fill-missing" (default) only fills empty cells and keeps existing values,
 mode "overwrite" replaces the values in the target column.
 The mode can also be given directly after the input file, without an output name.
 
-eg. python get_radionuclides_from_synonyms.py imageable_genome_mapped_uniprot.csv imageable_genome_mapped_radionuclides.csv fill-missing
-eg. python get_radionuclides_from_synonyms.py imageable_genome_mapped_uniprot.csv overwrite'''
+eg. python get_radionuclides_from_synonyms.py -i imageable_genome_mapped_uniprot.csv -o imageable_genome_mapped_radionuclides.csv -m fill-missing
+eg. python get_radionuclides_from_synonyms.py -i imageable_genome_mapped_uniprot.csv -o imageable_genome_mapped_radionuclides.csv -m overwrite'''
 
 
 import argparse
@@ -142,45 +141,42 @@ def resolve_path(p: Path, default_dir: Path) -> Path:
     """Bare filename -> default_dir; anything with a directory part is used as given."""
     p = Path(p)
     if p.parent == Path("."):
-        return default_dir / p
+        return Path(default_dir) / p
     return p
 
-
-def main():
+def parse_args():
     parser = argparse.ArgumentParser(
         description="Extract radionuclides from the Synonyms column."
     )
     parser.add_argument(
-        "input", type=Path,
-        help="Input CSV. A filename is looked up in data/intermediate.",
+        "-i",
+        "--input",
+        type=Path,
+        required=True,
+        help="Input CSV file. A bare filename is looked up in data/intermediate ",
     )
     parser.add_argument(
-        "output", type=Path, nargs="?", default=None,
-        help="Output CSV. A filename is written next to the input. "
-             "Default: <input name>_mapped_radionuclides.csv in the same folder as the input. "
-             "Can be skipped if the mode is given directly after the input.",
+        "-o",
+        "--output",
+        type=Path,
+        required=True,
+        help="Output CSV file. A bare filename is written to data/intermediate ",
     )
     parser.add_argument(
-        "mode", nargs="?", choices=MODES, default=None,
+        "-m", "--mode",
+        choices=MODES,
+        default="fill-missing",
         help="overwrite: replace existing values in the target column. "
-             "fill-missing: only fill empty cells and keep existing values (default).",
-    )
-    args = parser.parse_args()
+            "fill-missing: only fill empty cells and keep existing values "
+            "(default: %(default)s).",
+        )
+    return parser, parser.parse_args()
 
-    # "input.csv overwrite": argparse puts the mode into the output slot, so detect that here
-    output = args.output
-    mode = args.mode
-    if output is not None and str(output) in MODES:
-        if mode is not None:
-            parser.error("mode was given twice")
-        mode, output = str(output), None
-    mode = mode or "fill-missing"
+def main():
 
+    parser, args = parse_args()
+    output_path = resolve_path(args.output, DATA_INTERMEDIATE_PATH)
     input_path = resolve_path(args.input, DATA_INTERMEDIATE_PATH)
-    if output is None:
-        output_path = input_path.with_name(f"{input_path.stem}_mapped_radionuclides.csv")
-    else:
-        output_path = resolve_path(output, input_path.parent)
 
     if not input_path.is_file():
         parser.error(f"Input file not found: {input_path}")
@@ -190,7 +186,7 @@ def main():
     if "Synonyms" not in curation_df.columns:
         parser.error(f'Column "Synonyms" not found in {input_path}')
 
-    curation_df = map_radionuclides(curation_df, mode)
+    curation_df = map_radionuclides(curation_df, args.mode)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     curation_df.to_csv(output_path, index=False)
     print(f"Saved: {output_path}")

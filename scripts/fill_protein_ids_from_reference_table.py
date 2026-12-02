@@ -7,12 +7,12 @@ deduplicated, sorted, and written to the main file separated by ";".
 Only empty cells are filled; existing values in the main file are never changed.
 
 Use it like this:
-python fill_protein_ids_from_reference_table.py main.csv reference.csv [output.csv]
+python fill_protein_ids_from_reference_table.py -i main.csv -r reference.csv -o output.csv
 
-A filename is looked up in data/intermediate. Without an output argument,
-<main name>_filled_protein_ids.csv is written next to the main file.
+Input, reference and output are required. A bare filename (without a directory part) is looked up /
+written in data/intermediate; a filename with a directory part is used as given.
 
-eg. python fill_protein_ids_from_reference_table.py integrated_table_radiopharm_populated.csv imageable_genome_mapped_radionuclides.csv"""
+eg. python fill_protein_ids_from_reference_table.py -i integrated_table_radiopharm_populated.csv -r imageable_genome_mapped_radionuclides.csv -o integrated_table_radiopharm_populated_filled_protein_ids.csv"""
 
 import argparse
 from pathlib import Path
@@ -103,40 +103,43 @@ def resolve_path(p: Path, default_dir: Path) -> Path:
     """Resolve bare filenames against default_dir; keep paths with directories as given."""
     p = Path(p)
     if p.parent == Path("."):
-        return default_dir / p
+        return Path(default_dir) / p
     return p
 
 
-def main():
+def parse_args():
     parser = argparse.ArgumentParser(
         description="Fill missing Target protein_ID values of a main csv from a reference csv via matching synonyms and Tracer_IDs."
     )
     parser.add_argument(
-        "main_input",
+        "-i", "--input",
         type=Path,
-        help="Main CSV. A bare filename is looked up in data/intermediate.",
+        required=True,
+        help="Main CSV file. A bare filename is looked up in data/intermediate.",
     )
     parser.add_argument(
-        "reference_input",
+        "-r", "--reference",
         type=Path,
-        help="Reference CSV with Synonyms and Target protein_ID. A bare filename is looked up in data/intermediate.",
+        required=True,
+        help="Reference CSV file with Synonyms and Target protein_ID. "
+             "A bare filename is looked up in data/intermediate.",
     )
     parser.add_argument(
-        "output",
+        "-o", "--output",
         type=Path,
-        nargs="?",
-        default=None,
-        help="Output CSV. A bare filename is written next to the main file. "
-             "Default: <main name>_filled_protein_ids.csv in the same folder as the main file.",
+        required=True,
+        help="Output CSV file. A bare filename is written to data/intermediate.",
     )
-    args = parser.parse_args()
+    return parser, parser.parse_args()
 
-    main_path = resolve_path(args.main_input, DATA_INTERMEDIATE_PATH)
-    reference_path = resolve_path(args.reference_input, DATA_INTERMEDIATE_PATH)
-    if args.output is None:
-        output_path = main_path.with_name(f"{main_path.stem}_filled_protein_ids.csv")
-    else:
-        output_path = resolve_path(args.output, main_path.parent)
+
+def main():
+    
+    parser, args = parse_args()
+
+    main_path = resolve_path(args.input, DATA_INTERMEDIATE_PATH)
+    reference_path = resolve_path(args.reference, DATA_INTERMEDIATE_PATH)
+    output_path = resolve_path(args.output, DATA_INTERMEDIATE_PATH)
 
     for path in (main_path, reference_path):
         if not path.is_file():

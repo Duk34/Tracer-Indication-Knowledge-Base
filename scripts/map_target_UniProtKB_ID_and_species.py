@@ -5,14 +5,13 @@ If a gene ID has several Swiss-Prot entries, all of them are written, separated 
 It also adds a column "Target_species" with the species information.
 
 Use it like this:
-python map_target_UniProtKB_ID_and_species.py input.csv [output.csv] [overwrite|fill-missing]
+python map_target_UniProtKB_ID_and_species.py -i input.csv -o output.csv [-m overwrite|fill-missing]
 
-A filename is looked up in data/intermediate. Without an output argument,
-<input name>_mapped_uniprot.csv is written next to the input.
+A bare filename is looked up / written in data/intermediate; a path is used as given.
 Mode "fill-missing" (default) only fills empty cells and keeps existing values,
 mode "overwrite" replaces the values in the target column.
 
-eg. python map_target_UniProtKB_ID_and_species.py imageable_genome.csv imageable_genome_mapped_uniprot.csv fill-missing'''
+eg. python map_target_UniProtKB_ID_and_species.py -i imageable_genome.csv -o imageable_genome_mapped_uniprot.csv -m fill-missing'''
 
 
 import argparse
@@ -26,6 +25,7 @@ try:
 except ImportError:
     from config import *
 
+MODES = ["overwrite", "fill-missing"]
 
 #probably we need some more species here
 SPECIES_MAP = {
@@ -93,35 +93,41 @@ def resolve_path(p: Path, default_dir: Path) -> Path:
     """Bare filename -> default_dir; anything with a directory part is used as given."""
     p = Path(p)
     if p.parent == Path("."):
-        return default_dir / p
+        return Path(default_dir) / p
     return p
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Map gene IDs to UniProtKB IDs and species."
+    )
+    parser.add_argument(
+        "-i", "--input",
+        type=Path,
+        required=True,
+        help="Input CSV file. A bare filename is looked up in data/intermediate.",
+    )
+    parser.add_argument(
+        "-o", "--output",
+        type=Path,
+        required=True,
+        help="Output CSV file. A bare filename is written to data/intermediate.",
+    )
+    parser.add_argument(
+        "-m", "--mode",
+        choices=MODES,
+        default="fill-missing",
+        help="overwrite: replace existing values in the target column. "
+             "fill-missing: only fill empty cells and keep existing values "
+             "(default: %(default)s).",
+    )
+    return parser, parser.parse_args()
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Map gene IDs to UniProtKB IDs and species."  
-    )
-    parser.add_argument(
-        "input", type=Path,
-        help="Input CSV. A filename is looked up in data/intermediate.",
-    )
-    parser.add_argument(
-        "output", type=Path, nargs="?", default=None,
-        help="Output CSV. A filename is written next to the input. "
-             "Default: <input name>_mapped_uniprot.csv in the same folder as the input.",  
-    )
-    parser.add_argument(
-        "mode", nargs="?", choices=["overwrite", "fill-missing"], default="fill-missing",
-        help="overwrite: replace existing values in the target column. "
-             "fill-missing: only fill empty cells and keep existing values (default).",
-    )
-    args = parser.parse_args()
 
+    parser, args = parse_args()
     input_path = resolve_path(args.input, DATA_INTERMEDIATE_PATH)
-    if args.output is None:
-        output_path = input_path.with_name(f"{input_path.stem}_mapped_uniprot.csv")  
-    else:
-        output_path = resolve_path(args.output, input_path.parent)
+    output_path = resolve_path(args.output, DATA_INTERMEDIATE_PATH)
 
     if not input_path.is_file():
         parser.error(f"Input file not found: {input_path}")

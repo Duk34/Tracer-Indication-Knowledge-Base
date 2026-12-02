@@ -21,9 +21,9 @@ fi
 "$BASH" scripts/download_radiopharma.sh
 "$PYTHON" scripts/csv_from_downloaded_radiopharma_csvs.py
 "$PYTHON"  scripts/map_target_genes_and_species.py \
-    radiopharma_tracers_from_downloaded_csvs.csv \
-    radiopharma_tracers_mapped_genes_species.csv \
-    fill-missing
+    -i radiopharma_tracers_from_downloaded_csvs.csv \
+    -o radiopharma_tracers_mapped_genes_species.csv \
+    -m fill-missing
 "$PYTHON" scripts/normalize_tracer_names.py \
     -i radiopharma_tracers_mapped_genes_species.csv \
     -o radiopharma_tracers_normalized.csv
