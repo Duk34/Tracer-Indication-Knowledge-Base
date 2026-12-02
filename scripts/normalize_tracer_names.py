@@ -133,6 +133,7 @@ def normalize_rows(df: pd.DataFrame, keep_old_name: bool = False) -> pd.DataFram
     """Normalize Tracer_Name and append the new name to Synonyms. No other values are changed."""
     df = df.copy()
     changed = 0
+    already_normalized = 0
     unmatched = 0
     unknown_ids = set()
     for idx in df.index:
@@ -147,6 +148,7 @@ def normalize_rows(df: pd.DataFrame, keep_old_name: bool = False) -> pd.DataFram
             unmatched += 1
             continue
         if new_name == old_name.strip():
+            already_normalized += 1
             continue  # already in the correct format
         if keep_old_name:
             df.at[idx, SYNONYMS_COL] = append_synonym(df.at[idx, SYNONYMS_COL], old_name.strip())
@@ -157,6 +159,7 @@ def normalize_rows(df: pd.DataFrame, keep_old_name: bool = False) -> pd.DataFram
     print(f"Changed {changed} of {len(df)} rows.")
     print(f"{unmatched} rows were left unchanged (no radionuclide notation at the start of Tracer_Name, "
           f"empty values or unknown ID).")
+    print(f"{already_normalized} rows were already in the correct format.")
     if unknown_ids:
         print(f"IDs not in RADIONUCLIDES (skipped): {sorted(unknown_ids)}")
     return df
