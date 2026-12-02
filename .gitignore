@@ -6,8 +6,7 @@ __pycache__/
 
 .snakemake
 .idea
-/logs/*
-!/logs/.gitkeep
+logs/
 pdocs/
 data/
 data_backup
