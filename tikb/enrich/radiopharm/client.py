@@ -33,3 +33,15 @@ def get_json(client: httpx.Client, url: str) -> dict | None:
     except (httpx.HTTPError, ValueError) as error:
         log.warning("Request failed for %s: %s", url, error)
         return None
+
+
+def search(client: httpx.Client, keyword: str) -> list[dict]:
+    """Full-text search. Each hit has drug_id, drug_name, nuclide_name (e.g. "18F"), ..."""
+    try:
+        response = client.post(SEARCH_URL, json={"api": "fullText", "keyword": keyword})
+        response.raise_for_status()
+        data = response.json()
+    except (httpx.HTTPError, ValueError) as error:
+        log.warning("Search failed for %s: %s", keyword, error)
+        return []
+    return (data.get("result") or []) if isinstance(data, dict) else []
