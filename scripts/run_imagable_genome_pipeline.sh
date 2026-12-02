@@ -25,3 +25,9 @@ fi
     imageable_genome_mapped_uniprot.csv \
     imageable_genome_mapped_radionuclides.csv \
     fill-missing
+"$PYTHON" scripts/normalize_tracer_names.py \
+    -i imageable_genome_mapped_radionuclides.csv \
+    -o imageable_genome_normalized.csv
+"$PYTHON" scripts/sort_rows_by_tracer_entry.py \
+    -i imageable_genome_normalized.csv \
+    -o imageable_genome_sorted.csv
