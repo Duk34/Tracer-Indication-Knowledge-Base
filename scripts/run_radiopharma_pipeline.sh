@@ -24,6 +24,12 @@ fi
     radiopharma_tracers_from_downloaded_csvs.csv \
     radiopharma_tracers_mapped_genes_species.csv \
     fill-missing
+"$PYTHON" scripts/normalize_tracer_names.py \
+    -i radiopharma_tracers_mapped_genes_species.csv \
+    -o radiopharma_tracers_normalized.csv
+"$PYTHON" scripts/sort_rows_by_tracer_entry.py \
+    -i radiopharma_tracers_normalized.csv \
+    -o radiopharma_tracers_sorted.csv
 
 
 
