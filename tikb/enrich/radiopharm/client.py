@@ -9,6 +9,7 @@ SEARCH_URL = f"{API}/postSearchDrugResult"
 DRUG_INFO_URL = f"{API}/getDrugInfo"
 DRUG_DESCRIPTION_URL = f"{API}/getDrugDescription"
 TARGET_URL = f"{API}/getTarget"
+DRUG_PAGE_URL = "https://radiopharm.idrblab.cn/data/drug?id="  # web page, for people
 
 log = logging.getLogger(__name__)
 

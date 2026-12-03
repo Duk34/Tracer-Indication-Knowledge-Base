@@ -65,11 +65,13 @@ rule radiopharm_ids:
         # Checked by hand; a new decision reruns this rule and the ones after it.
         manual="config/manual/radiopharm_ids.csv",
     output:
-        "data/intermediate/radiopharm/6_radiopharm_ids.csv",
+        table="data/intermediate/radiopharm/6_radiopharm_ids.csv",
+        # Hits for tracers without ID; check them and write the decision into input.manual.
+        candidates="data/intermediate/radiopharm/6_radiopharm_candidates.csv",
     log:
         "logs/radiopharm/radiopharm_ids.log",
     shell:
-        "tikb radiopharm-ids {input.table} {output} --manual {input.manual} >{log} 2>&1"
+        "tikb radiopharm-ids {input.table} {output.table} --candidates {output.candidates} --manual {input.manual} >{log} 2>&1"
 
 
 rule radiopharm_data:

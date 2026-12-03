@@ -7,15 +7,25 @@ Otherwise the ID stays empty: better empty than the ID of another drug.
 
 The CID comes first: for DOTA-TATE, DOTA-TOC and PSMA-11 the exact name leads to a
 research entry with one indication, the CID to the approved drug with more.
+
+For tracers without ID, the most similar hits are returned as candidates to check by hand
+(e.g. "Iobenguane sulfate I-123" for "[123I]MIBG"). The decision goes into config/manual/.
 """
 
 import logging
 import re
+from difflib import SequenceMatcher
 
 import httpx
 import pandas as pd
 
-from tikb.enrich.radiopharm.client import DRUG_INFO_URL, get_json, new_client, search
+from tikb.enrich.radiopharm.client import (
+    DRUG_INFO_URL,
+    DRUG_PAGE_URL,
+    get_json,
+    new_client,
+    search,
+)
 
 log = logging.getLogger(__name__)
 
@@ -81,10 +91,39 @@ def find_same_cid(cid: str, hits: list[dict], client: httpx.Client) -> dict | No
     return None
 
 
+def candidates(
+    names: list[str], radionuclide: str, hits: list[dict], top: int = 5
+) -> list[dict]:
+    """The hits most similar to one of names (tracer name and synonyms), best first.
+
+    One row without candidate if the search found nothing with our nuclide.
+    """
+    keys = [normalize(name, radionuclide) for name in names]
+    rows = []
+    for hit in hits:
+        hit_key = normalize(hit.get("drug_name") or "", radionuclide)
+        similarity = max(SequenceMatcher(None, key, hit_key).ratio() for key in keys)
+        rows.append(
+            {
+                "Tracer_ID": names[0],
+                "Radionuclide_ID": radionuclide,
+                "Candidate_ID": hit["drug_id"],
+                "Candidate_name": hit.get("drug_name"),
+                "Similarity": round(similarity, 2),
+                "Link": DRUG_PAGE_URL + hit["drug_id"],
+            }
+        )
+    rows.sort(key=lambda row: row["Similarity"], reverse=True)
+    return rows[:top] or [{"Tracer_ID": names[0], "Radionuclide_ID": radionuclide}]
+
+
 def fetch_radiopharm_id(
     tracer_name: str, radionuclide: str, cid: str, synonyms: list[str], client: httpx.Client
-) -> str | None:
-    """Search RadioPharm for the tracer: the hit with the same CID, else the one with the same name."""
+) -> tuple[str | None, list[dict]]:
+    """Search RadioPharm for the tracer: the hit with the same CID, else the one with the same name.
+
+    Returns the ID (None if no hit is sure) and all hits with our nuclide.
+    """
     hits = {}
     for keyword in dict.fromkeys([tracer_name, core_name(tracer_name, radionuclide)]):
         # Check the nuclide of each hit: a search for "[11C]SB-13" returns 125 hits,
@@ -102,9 +141,9 @@ def fetch_radiopharm_id(
             "Radiopharm ID for %s: %s (%s, %s)",
             tracer_name, match["drug_id"], match["drug_name"], reason,
         )
-        return match["drug_id"]
+        return match["drug_id"], hits
     log.info("Radiopharm ID for %s: none with the same CID or name", tracer_name)
-    return None
+    return None, hits
 
 
 def split_synonyms(value) -> list[str]:
@@ -114,14 +153,23 @@ def split_synonyms(value) -> list[str]:
     return [s.strip() for s in str(value).split(";") if s.strip()]
 
 
-def add_radiopharm_ids(df: pd.DataFrame) -> pd.DataFrame:
-    """Add the column Radiopharm_ID."""
+CANDIDATE_COLUMNS = [
+    "Tracer_ID", "Radionuclide_ID", "Candidate_ID", "Candidate_name", "Similarity", "Link",
+]
+
+
+def add_radiopharm_ids(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Add the column Radiopharm_ID. Also returns the candidates for tracers without ID."""
     synonyms = df["Synonyms"] if "Synonyms" in df else [None] * len(df)
     cids = df["CID"] if "CID" in df else [None] * len(df)
-    ids = {}
+    ids, rows = {}, []
     with new_client() as client:
         for tracer, nuclide, cid, syns in zip(df["Tracer_ID"], df["Radionuclide_ID"], cids, synonyms):
             cid = "" if pd.isna(cid) else str(int(cid))
-            ids[tracer] = fetch_radiopharm_id(tracer, nuclide, cid, split_synonyms(syns), client)
+            names = [tracer, *split_synonyms(syns)]
+            ids[tracer], hits = fetch_radiopharm_id(tracer, nuclide, cid, names[1:], client)
+            if ids[tracer] is None:
+                rows += candidates(names, nuclide, hits)
     df["Radiopharm_ID"] = df["Tracer_ID"].map(ids)
-    return df
+    # Columns are given so an empty table still has them.
+    return df, pd.DataFrame(rows, columns=CANDIDATE_COLUMNS)

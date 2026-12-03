@@ -20,7 +20,7 @@ COMMANDS = {
     "pubchem-sid": "add PubChem SIDs for tracers without CID (needs --matches)",
     "pubchem-synonyms": "add PubChem synonyms for each CID/SID",
     "target-ids": "translate target names into UniProt and Gene IDs (MyGene.info)",
-    "radiopharm-ids": "add RadioPharm IDs (optional --manual)",
+    "radiopharm-ids": "add RadioPharm IDs (needs --candidates, optional --manual)",
     "radiopharm-data": "fill type, synonyms and targets from RadioPharm",
     "radiopharm-diseases": "one row per tracer and disease from RadioPharm",
 }
@@ -60,6 +60,9 @@ def main() -> None:
         sub.add_argument(
             "--manual", help="CSV with manual decisions; they win over the step's result"
         )
+        sub.add_argument(
+            "--candidates", help="CSV with RadioPharm hits to check by hand"
+        )
     args = parser.parse_args()
     if args.manual and args.command not in MANUAL_COLUMNS:
         parser.error(f"{args.command} does not take --manual")
@@ -84,7 +87,17 @@ def main() -> None:
     elif args.command == "target-ids":
         df = targets.add_target_ids(df)
     elif args.command == "radiopharm-ids":
-        df = ids.add_radiopharm_ids(df)
+        if not args.candidates:
+            parser.error("radiopharm-ids needs --candidates")
+        df, candidates = ids.add_radiopharm_ids(df)
+        if args.manual:  # tracers decided by hand need no second look
+            decided = pd.read_csv(args.manual)["Tracer_ID"]
+            candidates = candidates[~candidates["Tracer_ID"].isin(decided)]
+        candidates.to_csv(args.candidates, index=False)
+        log.info(
+            "Tracers without RadioPharm ID, to check by hand: %d (see %s)",
+            candidates["Tracer_ID"].nunique(), args.candidates,
+        )
     elif args.command == "radiopharm-data":
         df = data.add_radiopharm_data(df)
     elif args.command == "radiopharm-diseases":
