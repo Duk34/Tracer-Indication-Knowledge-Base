@@ -5,13 +5,13 @@ If a gene ID has several Swiss-Prot entries, all of them are written, separated 
 It also adds a column "Target_species" with the species information.
 
 Use it like this:
-python map_target_UniProtKB_ID_and_species.py -i input.csv -o output.csv [-m overwrite|fill-missing]
+python map_target_UniProtKB_ID_and_species.py input.csv output.csv [-m overwrite|fill-missing]
 
 A bare filename is looked up / written in data/intermediate; a path is used as given.
 Mode "fill-missing" (default) only fills empty cells and keeps existing values,
 mode "overwrite" replaces the values in the target column.
 
-eg. python map_target_UniProtKB_ID_and_species.py -i imageable_genome.csv -o imageable_genome_mapped_uniprot.csv -m fill-missing'''
+eg. python map_target_UniProtKB_ID_and_species.py imageable_genome.csv imageable_genome_mapped_uniprot.csv -m fill-missing'''
 
 
 import argparse
@@ -101,15 +101,13 @@ def parse_args():
         description="Map gene IDs to UniProtKB IDs and species."
     )
     parser.add_argument(
-        "-i", "--input",
+        "input",
         type=Path,
-        required=True,
         help="Input CSV file. A bare filename is looked up in data/intermediate.",
     )
     parser.add_argument(
-        "-o", "--output",
+        "output",
         type=Path,
-        required=True,
         help="Output CSV file. A bare filename is written to data/intermediate.",
     )
     parser.add_argument(

@@ -3,13 +3,13 @@ It maps the UniProtKB IDs to gene IDs, gene symbols and species using MyGene.inf
 The output is a CSV file with the additional columns "Target gene_ID", "Target gene symbol" and "Target_species".
 
 Use it like this:
-python map_target_genes_and_species.py -i input.csv -o output.csv  [-m overwrite|fill-missing]
+python map_target_genes_and_species.py input.csv output.csv  [-m overwrite|fill-missing]
 
 A bare filename is looked up / written in data/intermediate; a path is used as given.
 Mode "fill-missing" (default) only fills empty cells and keeps existing values,
 mode "overwrite" replaces the values in the target columns.
 
-eg. python map_target_genes_and_species.py -i radiopharma_tracers_from_downloaded_csvs.csv -o radiopharma_tracers_mapped_genes_species.csv -m fill-missing'''
+eg. python map_target_genes_and_species.py radiopharma_tracers_from_downloaded_csvs.csv radiopharma_tracers_mapped_genes_species.csv -m fill-missing'''
 
 
 import argparse
@@ -122,15 +122,13 @@ def parse_args():
         description="Map UniProt IDs to gene IDs, gene symbols and species."
     )
     parser.add_argument(
-        "-i", "--input",
+        "input",
         type=Path,
-        required=True,
         help="Input CSV file. A bare filename is looked up in data/intermediate.",
     )
     parser.add_argument(
-        "-o", "--output",
+        "output",
         type=Path,
-        required=True,
         help="Output CSV file. A bare filename is written to data/intermediate.",
     )
     parser.add_argument(

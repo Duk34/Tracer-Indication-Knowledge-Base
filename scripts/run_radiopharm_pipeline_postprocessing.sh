@@ -21,9 +21,9 @@ fi
 
 
 "$PYTHON" scripts/fill_protein_ids_from_reference_table.py \
-    -i integrated_table_radiopharm_populated.csv \
-    -r imageable_genome_mapped_radionuclides.csv \
-    -o integrated_table_radiopharm_populated_filled_protein_ids.csv
+    integrated_table_radiopharm_populated.csv \
+    imageable_genome_mapped_radionuclides.csv \
+    integrated_table_radiopharm_populated_filled_protein_ids.csv
 "$PYTHON" scripts/map_target_genes_and_species.py \
-    -i integrated_table_radiopharm_populated_filled_protein_ids.csv\
-    -o integrated_table_radiopharm_populated_postprocessed.csv 
+    integrated_table_radiopharm_populated_filled_protein_ids.csv\
+    integrated_table_radiopharm_populated_postprocessed.csv 

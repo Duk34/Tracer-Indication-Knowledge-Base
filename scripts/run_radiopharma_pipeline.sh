@@ -21,15 +21,15 @@ fi
 "$BASH" scripts/download_radiopharma.sh
 "$PYTHON" scripts/csv_from_downloaded_radiopharma_csvs.py
 "$PYTHON"  scripts/map_target_genes_and_species.py \
-    -i radiopharma_tracers_from_downloaded_csvs.csv \
-    -o radiopharma_tracers_mapped_genes_species.csv \
+    radiopharma_tracers_from_downloaded_csvs.csv \
+    radiopharma_tracers_mapped_genes_species.csv \
     -m fill-missing
 "$PYTHON" scripts/normalize_tracer_names.py \
-    -i radiopharma_tracers_mapped_genes_species.csv \
-    -o radiopharma_tracers_normalized.csv
+    radiopharma_tracers_mapped_genes_species.csv \
+    radiopharma_tracers_normalized.csv
 "$PYTHON" scripts/sort_rows_by_tracer_entry.py \
-    -i radiopharma_tracers_normalized.csv \
-    -o radiopharma_tracers_sorted.csv
+    radiopharma_tracers_normalized.csv \
+    radiopharma_tracers_sorted.csv
 
 
 

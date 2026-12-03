@@ -17,9 +17,9 @@ radionuclide_ID are not touched (the ID is not searched in the middle of the nam
 overwritten with the new name; use --keep-old-name to additionally append the old name to Synonyms.
 
 Use it like this:
-python normalize_tracer_names.py -i input.csv -o output.csv
+python normalize_tracer_names.py input.csv output.csv
 
-eg. python normalize_tracer_names.py -i imageable_genome_mapped_radionuclides.csv -o imageable_genome_normalized.csv"""
+eg. python normalize_tracer_names.py imageable_genome_mapped_radionuclides.csv imageable_genome_normalized.csv"""
 
 import argparse
 import re
@@ -178,17 +178,13 @@ def main():
         description="Normalize Tracer_Name to [radionuclide_ID]ligand and append the new name to Synonyms."
     )
     parser.add_argument(
-        "-i",
-        "--input",
+        "input",
         type=Path,
-        required=True,
         help="Input CSV file. A bare filename is looked up in data/intermediate",
     )
     parser.add_argument(
-        "-o",
-        "--output",
+        "output",
         type=Path,
-        required=True,
         help="Output CSV file. A bare filename is written to data/intermediate",
     )
     parser.add_argument(

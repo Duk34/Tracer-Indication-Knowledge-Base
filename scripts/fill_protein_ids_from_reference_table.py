@@ -7,12 +7,12 @@ deduplicated, sorted, and written to the main file separated by ";".
 Only empty cells are filled; existing values in the main file are never changed.
 
 Use it like this:
-python fill_protein_ids_from_reference_table.py -i main.csv -r reference.csv -o output.csv
+python fill_protein_ids_from_reference_table.py main.csv reference.csv output.csv
 
 Input, reference and output are required. A bare filename (without a directory part) is looked up /
 written in data/intermediate; a filename with a directory part is used as given.
 
-eg. python fill_protein_ids_from_reference_table.py -i integrated_table_radiopharm_populated.csv -r imageable_genome_mapped_radionuclides.csv -o integrated_table_radiopharm_populated_filled_protein_ids.csv"""
+eg. python fill_protein_ids_from_reference_table.py integrated_table_radiopharm_populated.csv imageable_genome_mapped_radionuclides.csv integrated_table_radiopharm_populated_filled_protein_ids.csv"""
 
 import argparse
 from pathlib import Path
@@ -112,22 +112,19 @@ def parse_args():
         description="Fill missing Target protein_ID values of a main csv from a reference csv via matching synonyms and Tracer_IDs."
     )
     parser.add_argument(
-        "-i", "--input",
+        "input",
         type=Path,
-        required=True,
         help="Main CSV file. A bare filename is looked up in data/intermediate.",
     )
     parser.add_argument(
-        "-r", "--reference",
+        "reference",
         type=Path,
-        required=True,
         help="Reference CSV file with Synonyms and Target protein_ID. "
              "A bare filename is looked up in data/intermediate.",
     )
     parser.add_argument(
-        "-o", "--output",
+        "output",
         type=Path,
-        required=True,
         help="Output CSV file. A bare filename is written to data/intermediate.",
     )
     return parser, parser.parse_args()

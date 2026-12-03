@@ -5,9 +5,9 @@ the row is moved to the bottom of the table. All other rows stay where they are.
 The relative order within both groups is preserved (stable sort), no values are changed.
 
 Use it like this:
-python sort_rows_by_tracer_entry.py -i input.csv -o output.csv
+python sort_rows_by_tracer_entry.py input.csv output.csv
 
-eg. python sort_rows_by_tracer_entry.py -i imageable_genome_normalized.csv -o imageable_genome_sorted.csv"""
+eg. python sort_rows_by_tracer_entry.py imageable_genome_normalized.csv imageable_genome_sorted.csv"""
 
 import argparse
 import re
@@ -92,20 +92,14 @@ def main():
                     "not starting with a number pattern are moved to the bottom."
     )
     parser.add_argument(
-        "-i",
-        "--input",
+        "input",
         type=Path,
-        required=True,
-        help="Input CSV file. A bare filename is looked up in data/intermediate "
-             "(default: %(default)s)",
+        help="Input CSV file. A bare filename is looked up in data/intermediate ",
     )
     parser.add_argument(
-        "-o",
-        "--output",
+        "output",
         type=Path,
-        required=True,
-        help="Output CSV file. A bare filename is written to data/intermediate "
-             "(default: %(default)s)",
+        help="Output CSV file. A bare filename is written to data/intermediate ",
     )
     args = parser.parse_args()
 

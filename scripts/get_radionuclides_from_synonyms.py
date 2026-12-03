@@ -6,16 +6,15 @@ Recognized notations are e.g. [18F]FDG, 18F-FDG, 99mTc-sestamibi, Al18F, F-18, T
 and spelled-out names like fluorine-18. Only radionuclides listed in RADIONUCLIDES are recognized.
 
 Use it like this:
-python get_radionuclides_from_synonyms.py -i input.csv -o output.csv [-m overwrite|fill-missing]
-python get_radionuclides_from_synonyms.py -i input.csv -o output.csv [-m overwrite|fill-missing]
+python get_radionuclides_from_synonyms.py input.csv output.csv [-m overwrite|fill-missing]
 
 A bare filename is looked up / written in data/intermediate; a path is used as given.
 Mode "fill-missing" (default) only fills empty cells and keeps existing values,
 mode "overwrite" replaces the values in the target column.
 The mode can also be given directly after the input file, without an output name.
 
-eg. python get_radionuclides_from_synonyms.py -i imageable_genome_mapped_uniprot.csv -o imageable_genome_mapped_radionuclides.csv -m fill-missing
-eg. python get_radionuclides_from_synonyms.py -i imageable_genome_mapped_uniprot.csv -o imageable_genome_mapped_radionuclides.csv -m overwrite'''
+eg. python get_radionuclides_from_synonyms.py imageable_genome_mapped_uniprot.csv imageable_genome_mapped_radionuclides.csv -m fill-missing
+eg. python get_radionuclides_from_synonyms.py imageable_genome_mapped_uniprot.csv imageable_genome_mapped_radionuclides.csv -m overwrite'''
 
 
 import argparse
@@ -149,17 +148,13 @@ def parse_args():
         description="Extract radionuclides from the Synonyms column."
     )
     parser.add_argument(
-        "-i",
-        "--input",
+        "input",
         type=Path,
-        required=True,
         help="Input CSV file. A bare filename is looked up in data/intermediate ",
     )
     parser.add_argument(
-        "-o",
-        "--output",
+        "output",
         type=Path,
-        required=True,
         help="Output CSV file. A bare filename is written to data/intermediate ",
     )
     parser.add_argument(
