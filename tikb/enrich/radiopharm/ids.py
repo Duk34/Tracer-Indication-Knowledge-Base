@@ -54,10 +54,13 @@ def core_name(tracer_name: str, radionuclide: str) -> str:
     """Tracer name without the leading nuclide: "[68Ga]Ga-DOTA-5G" -> "DOTA-5G".
 
     The RadioPharm search often finds a drug only by this name ("Flotufolastat").
+    "[99mTc]TcMDP" -> "MDP": the element is also cut without a dash, but only
+    two-letter elements, so that "[18F]FDG" stays "FDG".
     """
     element = re.sub(r"^\d+m?", "", radionuclide)
     core = re.sub(rf"^\[{re.escape(radionuclide)}\]-?", "", tracer_name)
-    return re.sub(rf"^{element}-", "", core)
+    prefix = rf"{element}-|{element}(?=[A-Z])" if len(element) > 1 else rf"{element}-"
+    return re.sub(rf"^(?:{prefix})", "", core)
 
 
 def find_same_name(names: list[str], hits: list[dict], radionuclide: str) -> dict | None:
