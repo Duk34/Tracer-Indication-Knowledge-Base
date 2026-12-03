@@ -40,6 +40,7 @@ CORRECTED_NAMES = {
     "[99mTc]Tc-DTPA-Tilmanocept": "[99mTc]Tilmanocept",  # chelator in the name
     "[99mTc]TcECG": "[99mTc]ECG",
     "[13N]NH3·H2O": "[13N]NH3",
+    "[18F]BP": "[18F]αvβ6-BP",  # abbreviation; RadioPharm knows the full name
 }
 
 

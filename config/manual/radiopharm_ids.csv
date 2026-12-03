@@ -1,0 +1,17 @@
+Tracer_ID,Value,Note
+[111In]In-DTPA-Octreotide,RPP9NKPN4W,Indium In-111 pentetreotide (DTPA-octreotide = pentetreotide)
+[89Zr]Zr-DFO-Atezolizumab,RPSKZJVRAD,[89Zr]Zr-DFO-NCS-atezolizumab (same conjugate)
+[99mTc]TcMAG3,RPHHETYDSA,Technetium Tc-99m mertiatide (MAG3 = mertiatide)
+[99mTc]TcECD,RPLGUMM3EX,Technetium Tc-99m bicisate (ECD = bicisate); 99mTc-EC-DG is a different molecule
+[18F]Flotufolastat,RPC8DKD7XI,Flotufolastat F-18 gallium
+[123I]MIBG,RPQWYKCFFM,Iobenguane sulfate I-123 (MIBG = iobenguane)
+α-[11C]-methyl-L-tryptophan,RP54Q43E4Q,Carbon C 11 Alpha-methyltryptophan
+[64Cu]Cu-AE105,RP1P7L5HQ2,64Cu-DOTA-AE105 (DOTA = chelator)
+[68Ga]Ga-AE105,RPFVQ7AGJR,68Ga-NOTA-AE105 (NOTA = chelator)
+[68Ga]Ga-JR11,RP5PWPXFM5,68Ga-DOTA-JR11 (DOTA = chelator)
+[68Ga]Ga-Aca-BBN(7-14),RP9UKF1CW0,68Ga-NOTA-Aca-BBN (NOTA = chelator)
+[125I]Iodinated albumin,RPAUTZQ37Z,Albumin iodinated I-125 serum (same tracer; other word order)
+[11C]SB-13,,no entry in RadioPharm; 11C-PS13 is a different tracer
+[11C]K-2,,no entry in RadioPharm; [11C]MK-4232 is a different tracer
+[68Ga]Ga-PSMA-I&T,,RadioPharm has PSMA-I&T only with other nuclides; 68Ga-PSMA-T0 is different
+[111In]In-RM2,,no 111In-RM2 in RadioPharm; the AU-RM26 entries are different peptides
