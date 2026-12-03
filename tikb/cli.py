@@ -16,7 +16,7 @@ from tikb.enrich.radiopharm import data, diseases, ids
 from tikb.manual import apply_manual
 
 COMMANDS = {
-    "pubchem-cid": "add PubChem CIDs (needs --matches)",
+    "pubchem-cid": "add PubChem CIDs (needs --matches, optional --manual)",
     "pubchem-sid": "add PubChem SIDs for tracers without CID (needs --matches)",
     "pubchem-synonyms": "add PubChem synonyms for each CID/SID",
     "target-ids": "translate target names into UniProt and Gene IDs (MyGene.info)",
@@ -30,7 +30,7 @@ COMMANDS = {
 ID_TYPES = {"CID": "Int64", "SID": "Int64"}
 
 # Commands that accept --manual, and the column the decisions overwrite.
-MANUAL_COLUMNS = {"radiopharm-ids": "Radiopharm_ID"}
+MANUAL_COLUMNS = {"pubchem-cid": "CID", "radiopharm-ids": "Radiopharm_ID"}
 
 # Parent of all tikb loggers: the modules use logging.getLogger(__name__),
 # e.g. "tikb.enrich.targets", so their messages end up here too.

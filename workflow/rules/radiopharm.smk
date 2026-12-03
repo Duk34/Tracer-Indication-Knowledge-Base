@@ -13,14 +13,16 @@ rule radiopharm_parse_tables:
 
 rule radiopharm_pubchem_cid:
     input:
-        "data/intermediate/radiopharm/1_tracers.csv",
+        table="data/intermediate/radiopharm/1_tracers.csv",
+        # Checked by hand; a new decision reruns this rule and the ones after it.
+        manual="config/manual/cid.csv",
     output:
         table="data/intermediate/radiopharm/2_cid.csv",
         matches="data/intermediate/radiopharm/2_cid_matches.csv",
     log:
         "logs/radiopharm/pubchem_cid.log",
     shell:
-        "tikb pubchem-cid {input} {output.table} --matches {output.matches} >{log} 2>&1"
+        "tikb pubchem-cid {input.table} {output.table} --matches {output.matches} --manual {input.manual} >{log} 2>&1"
 
 
 rule radiopharm_pubchem_sid:
