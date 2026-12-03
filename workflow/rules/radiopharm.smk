@@ -59,13 +59,15 @@ rule radiopharm_target_ids:
 
 rule radiopharm_ids:
     input:
-        "data/intermediate/radiopharm/5_target_ids.csv",
+        table="data/intermediate/radiopharm/5_target_ids.csv",
+        # Checked by hand; a new decision reruns this rule and the ones after it.
+        manual="config/manual/radiopharm_ids.csv",
     output:
         "data/intermediate/radiopharm/6_radiopharm_ids.csv",
     log:
         "logs/radiopharm/radiopharm_ids.log",
     shell:
-        "tikb radiopharm-ids {input} {output} >{log} 2>&1"
+        "tikb radiopharm-ids {input.table} {output} --manual {input.manual} >{log} 2>&1"
 
 
 rule radiopharm_data:

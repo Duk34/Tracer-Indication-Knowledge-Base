@@ -13,13 +13,14 @@ import pandas as pd
 from tikb.enrich import targets
 from tikb.enrich.pubchem import cid, names, sid, synonyms
 from tikb.enrich.radiopharm import data, diseases, ids
+from tikb.manual import apply_manual
 
 COMMANDS = {
     "pubchem-cid": "add PubChem CIDs (needs --matches)",
     "pubchem-sid": "add PubChem SIDs for tracers without CID (needs --matches)",
     "pubchem-synonyms": "add PubChem synonyms for each CID/SID",
     "target-ids": "translate target names into UniProt and Gene IDs (MyGene.info)",
-    "radiopharm-ids": "add RadioPharm IDs",
+    "radiopharm-ids": "add RadioPharm IDs (optional --manual)",
     "radiopharm-data": "fill type, synonyms and targets from RadioPharm",
     "radiopharm-diseases": "one row per tracer and disease from RadioPharm",
 }
@@ -27,6 +28,9 @@ COMMANDS = {
 # IDs are not numbers: pandas must not guess their type.
 # Int64 keeps them whole numbers even when some are missing (otherwise 5793 -> 5793.0).
 ID_TYPES = {"CID": "Int64", "SID": "Int64"}
+
+# Commands that accept --manual, and the column the decisions overwrite.
+MANUAL_COLUMNS = {"radiopharm-ids": "Radiopharm_ID"}
 
 # Parent of all tikb loggers: the modules use logging.getLogger(__name__),
 # e.g. "tikb.enrich.targets", so their messages end up here too.
@@ -53,7 +57,12 @@ def main() -> None:
         sub.add_argument(
             "--matches", help="CSV that shows which name spelling PubChem found"
         )
+        sub.add_argument(
+            "--manual", help="CSV with manual decisions; they win over the step's result"
+        )
     args = parser.parse_args()
+    if args.manual and args.command not in MANUAL_COLUMNS:
+        parser.error(f"{args.command} does not take --manual")
     setup_logging()
     log.info("tikb %s: %s -> %s", args.command, args.input, args.output)
 
@@ -80,6 +89,9 @@ def main() -> None:
         df = data.add_radiopharm_data(df)
     elif args.command == "radiopharm-diseases":
         df = diseases.expand_diseases(df)
+
+    if args.manual:
+        df = apply_manual(df, MANUAL_COLUMNS[args.command], args.manual)
 
     # Again before saving, because a step may rebuild the table and lose the types.
     df = df.astype(
