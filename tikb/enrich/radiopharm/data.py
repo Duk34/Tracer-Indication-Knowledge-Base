@@ -12,6 +12,7 @@ from tikb.enrich.radiopharm.client import (
     get_json,
     new_client,
 )
+from tikb.enrich.targets import target_urls
 from tikb.utils import merge_ids
 
 log = logging.getLogger(__name__)
@@ -115,6 +116,10 @@ def add_radiopharm_data(df: pd.DataFrame) -> pd.DataFrame:
             )
             df.at[index, "Target gene_ID"] = merge_ids(
                 row.get("Target gene_ID"), *gene_ids
+            )
+            df.at[index, "Source (URL)"] = merge_ids(
+                df.at[index, "Source (URL)"],
+                target_urls(df.at[index, "Target protein_ID"], df.at[index, "Target gene_ID"]),
             )
             log.info("Populated %s (%s)", row["Tracer_ID"], radiopharm_id)
 
