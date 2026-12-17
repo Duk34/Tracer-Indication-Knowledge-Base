@@ -2,22 +2,25 @@
 
 Each command reads a CSV, runs one step and writes a CSV.
 Snakemake calls these commands; you can also run one by hand to test a step.
+Messages go to the terminal (stderr). Snakemake saves them in logs/ (rule `log:`).
 """
 
 import argparse
+import logging
 
 import pandas as pd
 
 from tikb.enrich import targets
 from tikb.enrich.pubchem import cid, names, sid, synonyms
 from tikb.enrich.radiopharm import data, diseases, ids
+from tikb.manual import apply_manual
 
 COMMANDS = {
-    "pubchem-cid": "add PubChem CIDs (needs --matches)",
+    "pubchem-cid": "add PubChem CIDs (needs --matches, optional --manual)",
     "pubchem-sid": "add PubChem SIDs for tracers without CID (needs --matches)",
     "pubchem-synonyms": "add PubChem synonyms for each CID/SID",
     "target-ids": "translate target names into UniProt and Gene IDs (MyGene.info)",
-    "radiopharm-ids": "add RadioPharm IDs",
+    "radiopharm-ids": "add RadioPharm IDs (needs --candidates, optional --manual)",
     "radiopharm-data": "fill type, synonyms and targets from RadioPharm",
     "radiopharm-diseases": "one row per tracer and disease from RadioPharm",
 }
@@ -25,6 +28,21 @@ COMMANDS = {
 # IDs are not numbers: pandas must not guess their type.
 # Int64 keeps them whole numbers even when some are missing (otherwise 5793 -> 5793.0).
 ID_TYPES = {"CID": "Int64", "SID": "Int64"}
+
+# Commands that accept --manual, and the column the decisions overwrite.
+MANUAL_COLUMNS = {"pubchem-cid": "CID", "radiopharm-ids": "Radiopharm_ID"}
+
+# Parent of all tikb loggers: the modules use logging.getLogger(__name__),
+# e.g. "tikb.enrich.targets", so their messages end up here too.
+log = logging.getLogger("tikb")
+
+
+def setup_logging() -> None:
+    """Print tikb messages with time and level to the terminal (stderr)."""
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+    log.addHandler(handler)
+    log.setLevel(logging.INFO)
 
 
 def main() -> None:
@@ -39,7 +57,17 @@ def main() -> None:
         sub.add_argument(
             "--matches", help="CSV that shows which name spelling PubChem found"
         )
+        sub.add_argument(
+            "--manual", help="CSV with manual decisions; they win over the step's result"
+        )
+        sub.add_argument(
+            "--candidates", help="CSV with RadioPharm hits to check by hand"
+        )
     args = parser.parse_args()
+    if args.manual and args.command not in MANUAL_COLUMNS:
+        parser.error(f"{args.command} does not take --manual")
+    setup_logging()
+    log.info("tikb %s: %s -> %s", args.command, args.input, args.output)
 
     df = pd.read_csv(args.input, dtype=ID_TYPES)
 
@@ -53,24 +81,37 @@ def main() -> None:
             df, matches = sid.add_sids(df)
             id_column = "SID"
         matches.to_csv(args.matches, index=False)
-        print(names.summary(matches, id_column))
+        log.info(names.summary(matches, id_column))
     elif args.command == "pubchem-synonyms":
         df = synonyms.add_synonyms(df)
     elif args.command == "target-ids":
         df = targets.add_target_ids(df)
     elif args.command == "radiopharm-ids":
-        df = ids.add_radiopharm_ids(df)
+        if not args.candidates:
+            parser.error("radiopharm-ids needs --candidates")
+        df, candidates = ids.add_radiopharm_ids(df)
+        if args.manual:  # tracers decided by hand need no second look
+            decided = pd.read_csv(args.manual)["Tracer_ID"]
+            candidates = candidates[~candidates["Tracer_ID"].isin(decided)]
+        candidates.to_csv(args.candidates, index=False)
+        log.info(
+            "Tracers without RadioPharm ID, to check by hand: %d (see %s)",
+            candidates["Tracer_ID"].nunique(), args.candidates,
+        )
     elif args.command == "radiopharm-data":
         df = data.add_radiopharm_data(df)
     elif args.command == "radiopharm-diseases":
         df = diseases.expand_diseases(df)
+
+    if args.manual:
+        df = apply_manual(df, MANUAL_COLUMNS[args.command], args.manual)
 
     # Again before saving, because a step may rebuild the table and lose the types.
     df = df.astype(
         {column: t for column, t in ID_TYPES.items() if column in df.columns}
     )
     df.to_csv(args.output, index=False)
-    print(f"Saved {len(df)} rows to {args.output}")
+    log.info("Saved %d rows to %s", len(df), args.output)
 
 
 if __name__ == "__main__":
