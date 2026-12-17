@@ -7,6 +7,7 @@ import pandas as pd
 from tikb.enrich.radiopharm.client import (
     DRUG_DESCRIPTION_URL,
     DRUG_INFO_URL,
+    DRUG_PAGE_URL,
     TARGET_URL,
     get_json,
     new_client,
@@ -91,7 +92,9 @@ def add_radiopharm_data(df: pd.DataFrame) -> pd.DataFrame:
                     df.at[index, "Synonyms"] = merge_synonyms(
                         row.get("Synonyms"), general_info["synonyms"]
                     )
-            df.at[index, "Source (URL)"] = info_url
+            df.at[index, "Source (URL)"] = merge_ids(
+                row.get("Source (URL)"), DRUG_PAGE_URL + radiopharm_id
+            )
 
             if not description:
                 continue
