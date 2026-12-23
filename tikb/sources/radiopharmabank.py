@@ -70,6 +70,19 @@ def get_synonyms(tracer_id: str, name: str, synonyms: object) -> str | None:
     return merge_ids(*keep)
 
 
+def correct_targets(targets: pd.Series, path: str) -> pd.Series:
+    """Replace wrong UniProt IDs, and separate several IDs with ";" (the source uses ",").
+
+    `path` is a CSV with the columns Listed_ID, Value (the right ID) and Note (why).
+    """
+    decisions = pd.read_csv(path)
+    corrections = dict(zip(decisions["Listed_ID"], decisions["Value"]))
+    ids = targets.str.split(",").explode().str.strip()
+    for listed, right in corrections.items():
+        log.info("Target %s -> %s: %d entries", listed, right, (ids == listed).sum())
+    return ids.replace(corrections).groupby(level=0).agg(lambda parts: merge_ids(*parts))
+
+
 def map_values(values: pd.Series, mapping: dict) -> pd.Series:
     """Translate values with mapping; report the ones it does not know."""
     result = values.map(mapping)
@@ -79,7 +92,7 @@ def map_values(values: pd.Series, mapping: dict) -> pd.Series:
     return result
 
 
-def build_table(folder: str) -> pd.DataFrame:
+def build_table(folder: str, target_corrections: str) -> pd.DataFrame:
     """One row per RadiopharmaBank entry (tracer, target, indication and paper)."""
     tables = read_tables(folder)
     tracer = tables["tracer"]
@@ -96,7 +109,9 @@ def build_table(folder: str) -> pd.DataFrame:
             "Modality": map_values(tracer["Diagnostic Functions"], MODALITIES),
             "Radionuclide_ID": nuclides,
             "Evidence Level": map_values(tables["clinical"]["Phases"], EVIDENCE_LEVELS).astype("Int64"),
-            "Target protein_ID": tables["target"]["UniprotKB Entry"],
+            "Target protein_ID": correct_targets(
+                tables["target"]["UniprotKB Entry"], target_corrections
+            ),
             "Disease name": tracer["Specific Indication"].str.strip(),
             "Source (URL)": tables["reference"]["DOI"].str.strip(),
             "Year": tables["reference"]["Ref"].str.extract(r"\b((?:19|20)\d\d)\b", expand=False).astype("Int64"),

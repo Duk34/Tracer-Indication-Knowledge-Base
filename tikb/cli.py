@@ -17,7 +17,7 @@ from tikb.manual import apply_manual
 from tikb.sources import radiopharmabank
 
 COMMANDS = {
-    "radiopharmabank": "RadiopharmaBank CSV exports (INPUT is their folder) -> our scheme",
+    "radiopharmabank": "RadiopharmaBank CSV exports (INPUT is their folder) -> our scheme (needs --manual)",
     "pubchem-cid": "add PubChem CIDs (needs --matches, optional --manual)",
     "pubchem-sid": "add PubChem SIDs for tracers without CID (needs --matches)",
     "pubchem-synonyms": "add PubChem synonyms for each CID/SID",
@@ -66,13 +66,16 @@ def main() -> None:
             "--candidates", help="CSV with RadioPharm hits to check by hand"
         )
     args = parser.parse_args()
-    if args.manual and args.command not in MANUAL_COLUMNS:
+    if args.command == "radiopharmabank":
+        if not args.manual:
+            parser.error("radiopharmabank needs --manual (corrected target IDs)")
+    elif args.manual and args.command not in MANUAL_COLUMNS:
         parser.error(f"{args.command} does not take --manual")
     setup_logging()
     log.info("tikb %s: %s -> %s", args.command, args.input, args.output)
 
     if args.command == "radiopharmabank":  # reads several CSVs from a folder, not one CSV
-        df = radiopharmabank.build_table(args.input)
+        df = radiopharmabank.build_table(args.input, args.manual)
     else:
         df = pd.read_csv(args.input, dtype=ID_TYPES)
 
@@ -108,7 +111,7 @@ def main() -> None:
     elif args.command == "radiopharm-diseases":
         df = diseases.expand_diseases(df)
 
-    if args.manual:
+    if args.command in MANUAL_COLUMNS and args.manual:
         df = apply_manual(df, MANUAL_COLUMNS[args.command], args.manual)
 
     # Again before saving, because a step may rebuild the table and lose the types.
