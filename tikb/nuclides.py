@@ -32,8 +32,22 @@ NUCLIDES = {
     "225Ac": "actinium", "227Th": "thorium",
 }  # fmt: skip
 
+# Imaging modality of a nuclide. Nuclides used for therapy that can also be imaged by SPECT
+# (e.g. 177Lu, 131I) are included, as in RadiopharmaBank. Not listed: nuclides that are only
+# used in the lab (3H, 14C, 32P) or for therapy (90Y, 225Ac, 211At).
+PET = {
+    "11C", "13N", "15O", "18F", "43Sc", "44Sc", "45Ti", "52Mn", "55Co", "60Cu", "61Cu", "62Cu",
+    "64Cu", "66Ga", "68Ga", "72As", "74As", "75Br", "76Br", "82Rb", "86Y", "89Zr", "94mTc",
+    "110mIn", "124I", "134Ce", "152Tb",
+}  # fmt: skip
+SPECT = {
+    "47Sc", "67Cu", "67Ga", "77Br", "81mKr", "99mTc", "111In", "123I", "125I", "131I", "133Xe",
+    "153Sm", "155Tb", "161Tb", "166Ho", "177Lu", "186Re", "188Re", "201Tl", "203Pb",
+}  # fmt: skip
+
 SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
 BRACKETS = {"[": "]", "(": ")", "{": "}"}
+LABELED = re.compile(r"(?:radio-?)?label+ed\b[\s-]*", re.IGNORECASE)  # 18F-labeled FDG = 18F-FDG
 # A mass number in its own brackets: (18)F, [18]F, (99)mTc, (13)-C
 BRACKETED_MASS = re.compile(r"[(\[](\d+)(m?)[)\]]\s*(m?)-?([A-Z][a-z]?)(?![a-z])")
 
@@ -46,7 +60,8 @@ def build_pattern(nuclide: str, element: str) -> re.Pattern:
     # otherwise "c-11" or "n-13" inside a chemical name would match.
     any_case = f"(?i:{symbol})" if len(symbol) > 1 else symbol
     return re.compile(
-        rf"(?<!\d){number}{symbol}"  # 18F, 99mTc
+        rf"(?<!\d){number}[\s-]?(?i:{element})"  # 111Indium; before 111In, which would leave "dium"
+        rf"|(?<!\d){number}{symbol}"  # 18F, 99mTc
         rf"|(?<![A-Za-z]){any_case}-?{number}(?!\d)"  # F-18, Tc-99m
         rf"|(?<![A-Za-z])(?i:{element})[\s-]?{number}(?!\d)"  # fluorine-18
         rf"|(?<![\d.]){number}-{symbol}(?![A-Za-z])"  # 18-F, 99m-Tc
@@ -85,6 +100,20 @@ def find_nuclide(name: object) -> str | None:
     text = clean_text(str(name))
     hits = [(m.start(), n) for n, p in PATTERNS.items() if (m := p.search(text))]
     return min(hits)[1] if hits else None
+
+
+def get_modality(nuclide: str) -> str | None:
+    if nuclide in PET:
+        return "PET"
+    if nuclide in SPECT:
+        return "SPECT"
+    return None
+
+
+def has_ligand(name: str, nuclide: str) -> bool:
+    """False if a name is only the nuclide or a compound number of a paper: 111In, [18F]3, [11C]5a."""
+    rest = LABELED.sub("", PATTERNS[nuclide].sub("", clean_text(name)))
+    return not re.fullmatch(r"[\W\d]*[a-z]?\W*", rest)
 
 
 def drop_closing(ligand: str, opened: str) -> str:
@@ -127,4 +156,6 @@ def normalize_name(name: str, nuclide: str) -> str:
             opened = opened[:-1]
         ligand = ligand[1:]
     ligand = drop_closing(ligand, opened).strip()
+    if label := LABELED.match(ligand):
+        ligand = ligand[label.end() :]
     return f"[{nuclide}]{ligand}" if ligand else name.strip()

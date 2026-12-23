@@ -209,3 +209,13 @@ def add_genes(df: pd.DataFrame) -> pd.DataFrame:
         )
     ]
     return df
+
+
+def find_gene_ids(names: list[str], scope: str) -> dict[str, str]:
+    """Ensembl IDs (scope "ensembl.gene") or symbols (scope "symbol") -> NCBI Gene IDs, human."""
+    if not names:
+        return {}
+    hits = mygene.MyGeneInfo().querymany(
+        names, scopes=scope, fields="entrezgene", species="human", verbose=False
+    )
+    return {hit["query"]: hit["entrezgene"] for hit in hits if "entrezgene" in hit}
