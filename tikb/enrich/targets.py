@@ -1,11 +1,14 @@
 """Translate target names (e.g. "PSMA", "SSTR") into UniProt and NCBI Gene IDs with MyGene.info."""
 
+import logging
 import re
 
 import mygene
 import pandas as pd
 
 from tikb.utils import merge_ids
+
+log = logging.getLogger(__name__)
 
 # Fallbacks for target names that MyGene cannot resolve reliably.
 # Values are semicolon-separated for protein complexes or several subunits.
@@ -36,6 +39,17 @@ TARGET_ID_MAPPING = {
 }
 
 UNIPROT_ID = r"[OPQ][0-9][A-Z0-9]{3}[0-9]"
+UNIPROT_URL = "https://www.uniprot.org/uniprotkb/{}/entry"
+GENE_URL = "https://www.ncbi.nlm.nih.gov/gene/{}"
+
+
+def target_urls(protein_ids: object, gene_ids: object) -> str | None:
+    """("Q04609", "2346") -> UniProt and NCBI Gene links, semicolon-separated."""
+    proteins = (merge_ids(protein_ids) or "").split(";")
+    genes = (merge_ids(gene_ids) or "").split(";")
+    urls = [UNIPROT_URL.format(p) for p in proteins if p]
+    urls += [GENE_URL.format(g) for g in genes if g.isdecimal()]
+    return merge_ids(*urls)
 
 
 def split_target_name(value: object) -> list[str]:
@@ -88,9 +102,11 @@ def map_target_name(
 
 
 def add_target_ids(df: pd.DataFrame) -> pd.DataFrame:
-    """Replace target names in "Target protein_ID" with UniProt IDs and fill "Target gene_ID"."""
+    """Replace target names in "Target protein_ID" with UniProt IDs, fill "Target gene_ID"
+    and add links to both in "Source (URL)"."""
     df["Target protein_ID"] = df["Target protein_ID"].astype("object")
     df["Target gene_ID"] = df["Target gene_ID"].astype("object")
+    df["Source (URL)"] = df["Source (URL)"].astype("object")
     client = mygene.MyGeneInfo()
     unresolved = []
 
@@ -121,7 +137,11 @@ def add_target_ids(df: pd.DataFrame) -> pd.DataFrame:
         df.at[index, "Target gene_ID"] = merge_ids(
             df.at[index, "Target gene_ID"], gene_ids
         )
+        df.at[index, "Source (URL)"] = merge_ids(
+            df.at[index, "Source (URL)"],
+            target_urls(protein_ids, df.at[index, "Target gene_ID"]),
+        )
 
     for name in dict.fromkeys(unresolved):
-        print(f"Unresolved target name: {name}")
+        log.warning("Unresolved target name: %s", name)
     return df

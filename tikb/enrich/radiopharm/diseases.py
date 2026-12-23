@@ -1,10 +1,16 @@
-"""Step: one row per tracer and disease, with evidence level and year, from RadioPharm."""
+"""Step: one row per tracer and disease, with evidence level, year and sources, from RadioPharm."""
 
 import re
 
 import pandas as pd
 
 from tikb.enrich.radiopharm.client import DRUG_INFO_URL, get_json, new_client
+from tikb.utils import merge_ids
+
+# Generic Drugs@FDA search page. RadioPharm uses it as the reference of many drugs,
+# but links all of them to one and the same label PDF, so it is skipped.
+FDA_SEARCH_URL = "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm"
+PUBMED_URL = "https://pubmed.ncbi.nlm.nih.gov/{}/"
 
 
 def map_evidence_level(phase: object) -> int | None:
@@ -49,8 +55,31 @@ def extract_year(indication: dict, refs: dict) -> int | None:
     return min(years) if years else None
 
 
+def reference_urls(indication: dict, refs: dict) -> list[str]:
+    """Links to the references of an indication: FDA label, ClinicalTrials.gov or PubMed."""
+    reference_ids = indication.get("indication_ref", [])
+    if isinstance(reference_ids, str):
+        reference_ids = [reference_ids]
+    if not isinstance(reference_ids, list):
+        return []
+
+    urls = []
+    for reference_id in reference_ids:
+        reference_id = str(reference_id).strip()
+        reference = refs.get(reference_id)
+        if reference_id.startswith(FDA_SEARCH_URL) or not isinstance(reference, dict):
+            continue
+        url = str(reference.get("url", "")).strip()
+        pmid = str(reference.get("pmid", "")).strip()
+        if url.startswith("http"):
+            urls.append(url)
+        elif pmid.isdecimal():
+            urls.append(PUBMED_URL.format(pmid))
+    return urls
+
+
 def expand_diseases(df: pd.DataFrame) -> pd.DataFrame:
-    """Make one row per tracer and disease, with evidence level and year."""
+    """Make one row per tracer and disease, with evidence level, year and reference links."""
     for column in ("Disease name", "Evidence Level", "Year"):
         if column not in df.columns:
             df[column] = pd.NA
@@ -76,7 +105,7 @@ def expand_diseases(df: pd.DataFrame) -> pd.DataFrame:
             if not isinstance(refs, dict):
                 refs = {}
 
-            seen = set()
+            seen = {}  # (disease, evidence level) -> its row
             for indication in indications:
                 if not isinstance(indication, dict):
                     continue
@@ -85,16 +114,19 @@ def expand_diseases(df: pd.DataFrame) -> pd.DataFrame:
                     continue
                 evidence_level = map_evidence_level(indication.get("phase"))
                 key = (disease.casefold(), evidence_level)
+                urls = reference_urls(indication, refs)
                 if key in seen:
+                    seen[key]["Source (URL)"] = merge_ids(seen[key]["Source (URL)"], *urls)
                     continue
-                seen.add(key)
 
                 new_row = row.to_dict()
                 new_row["Disease name"] = disease
                 new_row["Evidence Level"] = evidence_level
+                new_row["Source (URL)"] = merge_ids(row.get("Source (URL)"), *urls)
                 year = extract_year(indication, refs)
                 if pd.isna(row.get("Year")) and year is not None:
                     new_row["Year"] = year
+                seen[key] = new_row
                 rows.append(new_row)
 
     result = pd.DataFrame(rows, columns=df.columns)

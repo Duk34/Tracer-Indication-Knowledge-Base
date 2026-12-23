@@ -92,6 +92,8 @@ def look_up_tracers(tracers, lookup, id_column: str) -> tuple[dict, pd.DataFrame
     """Try the permutations of every tracer until lookup finds an ID.
 
     Returns {tracer: id} and a table that shows which spelling matched.
+    An ID found only without the nuclide is often another molecule (e.g. "ECG"),
+    so it is not returned. It stays in the matches table to be checked by hand.
     """
     ids = {}
     matches = []
@@ -105,7 +107,7 @@ def look_up_tracers(tracers, lookup, id_column: str) -> tuple[dict, pd.DataFrame
                 # The last permutation is the name without nuclide.
                 nuclide_cleaved_off = len(names) > 1 and i == len(names) - 1
                 break
-        ids[tracer] = found_id
+        ids[tracer] = None if nuclide_cleaved_off else found_id
         matches.append(
             {
                 "Tracer_ID": tracer,
@@ -115,19 +117,25 @@ def look_up_tracers(tracers, lookup, id_column: str) -> tuple[dict, pd.DataFrame
                 "Permutations": ";".join(names),
             }
         )
-    return ids, pd.DataFrame(matches)
+    # Columns are given so an empty table still has them.
+    # Int64 keeps IDs whole numbers when some are missing (otherwise 107905 -> 107905.0).
+    columns = ["Tracer_ID", "Name_used", id_column, "Nuclide_cleaved_off", "Permutations"]
+    return ids, pd.DataFrame(matches, columns=columns).astype({id_column: "Int64"})
 
 
 def summary(matches: pd.DataFrame, id_column: str) -> str:
     """Short text summary of a matches table from add_cids or add_sids."""
     total = len(matches)
-    found = matches[id_column].notna().sum()
-    cleaved = matches.loc[matches["Nuclide_cleaved_off"], "Tracer_ID"]
-    percent = found / total * 100 if total else 0
+    cleaved = matches[matches["Nuclide_cleaved_off"]]
+    saved = matches[id_column].notna().sum() - len(cleaved)
+    percent = saved / total * 100 if total else 0
     lines = [
         f"Total tracers processed: {total}",
-        f"Tracers with {id_column} found: {found} ({percent:.2f}%)",
-        f"{id_column} found only after removing the nuclide ({len(cleaved)}):",
+        f"Tracers with {id_column} saved: {saved} ({percent:.2f}%)",
+        f"{id_column} found only after removing the nuclide, not saved, check by hand ({len(cleaved)}):",
     ]
-    lines += [f" - {tracer}" for tracer in cleaved]
+    lines += [
+        f" - {row.Tracer_ID}: {id_column} {row[id_column]} ({row.Name_used})"
+        for _, row in cleaved.iterrows()
+    ]
     return "\n".join(lines)
