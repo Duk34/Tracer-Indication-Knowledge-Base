@@ -25,6 +25,7 @@ COMMANDS = {
     "pubchem-synonyms": "add PubChem synonyms for each CID/SID",
     "target-ids": "translate target names into UniProt and Gene IDs (MyGene.info)",
     "target-genes": "add Gene IDs and species for UniProt IDs (MyGene.info)",
+    "target-proteins": "add UniProt IDs and species for human Gene IDs (MyGene.info)",
     "merge-duplicates": "one row per tracer, target and disease",
     "radiopharm-ids": "add RadioPharm IDs (needs --candidates, optional --manual)",
     "radiopharm-data": "fill type, synonyms and targets from RadioPharm",
@@ -82,7 +83,8 @@ def main() -> None:
     elif args.command == "imageable-genome":  # reads an Excel file
         df = imageable_genome.build_table(args.input)
     else:
-        df = pd.read_csv(args.input, dtype=INT_COLUMNS)
+        # Gene IDs are text, because a cell can hold several ("915;916")
+        df = pd.read_csv(args.input, dtype={**INT_COLUMNS, "Target gene_ID": str})
 
     if args.command in ("pubchem-cid", "pubchem-sid"):
         if not args.matches:
@@ -101,6 +103,8 @@ def main() -> None:
         df = targets.add_target_ids(df)
     elif args.command == "target-genes":
         df = targets.add_genes(df)
+    elif args.command == "target-proteins":
+        df = targets.add_proteins(df)
     elif args.command == "merge-duplicates":
         df = merge_duplicates(df)
     elif args.command == "radiopharm-ids":

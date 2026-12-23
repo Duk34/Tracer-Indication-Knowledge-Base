@@ -20,4 +20,15 @@ rule imageable_genome_proteins:
     log:
         "logs/imageable_genome/proteins.log",
     shell:
-        "python scripts/map_target_UniProtKB_ID_and_species.py {input} {output} -m fill-missing >{log} 2>&1"
+        "tikb target-proteins {input} {output} >{log} 2>&1"
+
+
+rule imageable_genome_duplicates:
+    input:
+        "data/intermediate/imageable_genome/2_proteins.csv",
+    output:
+        "data/processed/imageable_genome_tracers.csv",
+    log:
+        "logs/imageable_genome/duplicates.log",
+    shell:
+        "tikb merge-duplicates {input} {output} >{log} 2>&1"

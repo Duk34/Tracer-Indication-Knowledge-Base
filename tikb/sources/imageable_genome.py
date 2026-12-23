@@ -83,6 +83,13 @@ def add_gene_ids(df: pd.DataFrame) -> pd.DataFrame:
     return df[df["gene_id"].notna()]
 
 
+def report_families(df: pd.DataFrame) -> None:
+    """Papers often name a protein family ("myosin"); the source then lists all its genes."""
+    genes = df.groupby("Tracer_ID")["Target gene_ID"].nunique().sort_values(ascending=False)
+    many = genes[genes > 10]
+    log.info("%d tracers have more than 10 genes: %s", len(many), many.to_dict())
+
+
 def build_table(path: str) -> pd.DataFrame:
     """One row per tracer, gene and paper."""
     df = read_table(path)
@@ -103,4 +110,6 @@ def build_table(path: str) -> pd.DataFrame:
         }
     )
     # The source repeats a pair for every spelling of the author list.
-    return table.drop_duplicates().reindex(columns=COLUMNS)
+    table = table.drop_duplicates()
+    report_families(table)
+    return table.reindex(columns=COLUMNS)

@@ -8,7 +8,7 @@ from tikb.utils import merge_ids
 
 log = logging.getLogger(__name__)
 
-KEY = ["Tracer_ID", "Target protein_ID", "Disease name"]
+KEY = ["Tracer_ID", "Target protein_ID", "Target gene_ID", "Disease name"]
 
 
 def join_all(values: pd.Series) -> str | None:
@@ -28,11 +28,11 @@ def merge_duplicates(df: pd.DataFrame) -> pd.DataFrame:
     """One row per tracer, target and disease: all links and synonyms, the highest evidence
     level and the earliest year (these two can come from different papers)."""
     # Upper and lower case do not matter: "Stroke" = "stroke". Missing values form their own group.
-    keys = [df[column].str.casefold().fillna("") for column in KEY]
+    keys = [df[column].fillna("").astype(str).str.casefold() for column in KEY]
     groups = df.groupby(keys, sort=False)
 
     for column in df.columns.difference([*KEY, *RULES]):
-        for (tracer, target, disease), count in groups[column].nunique().items():
+        for (tracer, target, _, disease), count in groups[column].nunique().items():
             if count > 1:
                 log.warning(
                     "%s / %s / %s: different values in %s, keeping the first",

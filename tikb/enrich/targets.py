@@ -219,3 +219,29 @@ def find_gene_ids(names: list[str], scope: str) -> dict[str, str]:
         names, scopes=scope, fields="entrezgene", species="human", verbose=False
     )
     return {hit["query"]: hit["entrezgene"] for hit in hits if "entrezgene" in hit}
+
+
+def add_proteins(df: pd.DataFrame) -> pd.DataFrame:
+    """Fill "Target protein_ID" (reviewed UniProt IDs) and "Target_species" from the human genes
+    in "Target gene_ID" (one per row) and add links to both in "Source (URL)"."""
+    genes = sorted(df["Target gene_ID"].dropna().unique())
+    hits = mygene.MyGeneInfo().querymany(
+        genes, scopes="entrezgene", fields="uniprot.Swiss-Prot", species="human", verbose=False
+    )
+    proteins = {}
+    for hit in hits:
+        ids = hit.get("uniprot", {}).get("Swiss-Prot")
+        if ids:  # one ID, or a list if the gene has several proteins
+            proteins[hit["query"]] = ids if isinstance(ids, str) else ";".join(ids)
+    missing = [gene for gene in genes if gene not in proteins]
+    log.info("%d of %d genes have no reviewed protein: %s", len(missing), len(genes), missing)
+
+    df["Target protein_ID"] = df["Target gene_ID"].map(proteins)
+    df["Target_species"] = df["Target gene_ID"].map(lambda _: "Homo sapiens", na_action="ignore")
+    df["Source (URL)"] = [
+        merge_ids(source, target_urls(protein, gene))
+        for source, protein, gene in zip(
+            df["Source (URL)"], df["Target protein_ID"], df["Target gene_ID"]
+        )
+    ]
+    return df
