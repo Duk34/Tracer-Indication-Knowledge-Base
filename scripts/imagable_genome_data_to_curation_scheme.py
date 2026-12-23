@@ -1,6 +1,8 @@
 
 '''This script converts the Supplementary Data 2 from the Imagable Genome into the curation scheme. It 
-requires the supplementary data to be downloaded first using download_imagable_genome_supplementary_data.py. 
+reads the sheet directly from the downloaded Excel file (rule download_imageable_genome).
+
+Usage: python imagable_genome_data_to_curation_scheme.py input.xlsx output.csv
 
 What it does:
 - Maps Ensembl gene IDs to Entrez gene IDs and gene symbols using MyGene.info. Rows without an Ensembl ID or without a mapping are kept, with empty Target gene_ID
@@ -16,16 +18,12 @@ What it does:
 '''
 
 
+import sys
+
 import mygene
 import pandas as pd
 
-try:
-    from .config import *
-except ImportError:
-    from config import *
-
-INPUT_PATH = DATA_INTERMEDIATE_PATH / "Imagable_Genome" / "Supplementary_Data_2.csv"
-OUTPUT_PATH = DATA_INTERMEDIATE_PATH / "imageable_genome.csv"
+INPUT_PATH, OUTPUT_PATH = sys.argv[1:3]
 
 
 COLUMNS_ORDER = [
@@ -94,7 +92,9 @@ def ensembl_to_entrez(ensembl_ids: list[str]) -> dict[str, dict]:
 def main():
     """Convert the Imageable Genome CSV into the unified curation scheme."""
     # first row is the sheet title, second row the real header
-    df = pd.read_csv(INPUT_PATH, header=1, dtype=str, keep_default_na=False)
+    df = pd.read_excel(
+        INPUT_PATH, sheet_name="Supplementary Data 2", header=1, dtype=str, keep_default_na=False
+    ).fillna("")
     df = df.apply(lambda col: col.map(clean))
 
     # 0 = no name; if the first name is missing, the second name becomes the tracer name

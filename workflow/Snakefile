@@ -3,7 +3,7 @@ configfile: "config/config.yaml"
 
 include: "rules/download.smk"
 include: "rules/radiopharm.smk"
-include: "rules/imagable_genome.smk"
+include: "rules/imageable_genome.smk"
 include: "rules/radiopharmabank.smk"
 
 

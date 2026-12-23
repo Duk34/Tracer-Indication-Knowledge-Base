@@ -10,6 +10,10 @@ sources:
     table_2: "https://www.nature.com/articles/s41392-024-02041-6/tables/2"
     table_4: "https://www.nature.com/articles/s41392-024-02041-6/tables/4"
 
+  # Supplementary Data of "The Imageable Genome", Nat Commun 2023, doi:10.1038/s41467-023-43123-3
+  # One Excel file with 37 tables; we use Supplementary Data 2 (radiotracer-protein-gene associations).
+  imageable_genome: "https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-023-43123-3/MediaObjects/41467_2023_43123_MOESM4_ESM.xlsx"
+
   # CSV exports from http://www.radiopharmabank.com/upload-download
   # ("clinical_trail" is the spelling on their server)
   radiopharmabank:
