@@ -10,6 +10,7 @@ import logging
 
 import pandas as pd
 
+from tikb.duplicates import merge_duplicates
 from tikb.enrich import targets
 from tikb.enrich.pubchem import cid, names, sid, synonyms
 from tikb.enrich.radiopharm import data, diseases, ids
@@ -23,6 +24,7 @@ COMMANDS = {
     "pubchem-synonyms": "add PubChem synonyms for each CID/SID",
     "target-ids": "translate target names into UniProt and Gene IDs (MyGene.info)",
     "target-genes": "add Gene IDs and species for UniProt IDs (MyGene.info)",
+    "merge-duplicates": "one row per tracer, target and disease",
     "radiopharm-ids": "add RadioPharm IDs (needs --candidates, optional --manual)",
     "radiopharm-data": "fill type, synonyms and targets from RadioPharm",
     "radiopharm-diseases": "one row per tracer and disease from RadioPharm",
@@ -96,6 +98,8 @@ def main() -> None:
         df = targets.add_target_ids(df)
     elif args.command == "target-genes":
         df = targets.add_genes(df)
+    elif args.command == "merge-duplicates":
+        df = merge_duplicates(df)
     elif args.command == "radiopharm-ids":
         if not args.candidates:
             parser.error("radiopharm-ids needs --candidates")

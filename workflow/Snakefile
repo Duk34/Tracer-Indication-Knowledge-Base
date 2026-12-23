@@ -22,4 +22,4 @@ rule all:
         ),
         "data/processed/radiopharm_tracers.csv",
         "data/intermediate/imageable_genome_sorted.csv",
-        "data/intermediate/radiopharmabank/2_genes.csv",
+        "data/processed/radiopharmabank_tracers.csv",

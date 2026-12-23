@@ -26,3 +26,14 @@ rule radiopharmabank_genes:
         "logs/radiopharmabank/genes.log",
     shell:
         "tikb target-genes {input} {output} >{log} 2>&1"
+
+
+rule radiopharmabank_duplicates:
+    input:
+        "data/intermediate/radiopharmabank/2_genes.csv",
+    output:
+        "data/processed/radiopharmabank_tracers.csv",
+    log:
+        "logs/radiopharmabank/duplicates.log",
+    shell:
+        "tikb merge-duplicates {input} {output} >{log} 2>&1"
