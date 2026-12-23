@@ -25,4 +25,4 @@ rule radiopharmabank_genes:
     log:
         "logs/radiopharmabank/genes.log",
     shell:
-        "python scripts/map_target_genes_and_species.py {input} {output} -m fill-missing >{log} 2>&1"
+        "tikb target-genes {input} {output} >{log} 2>&1"

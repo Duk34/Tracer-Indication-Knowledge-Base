@@ -22,14 +22,14 @@ COMMANDS = {
     "pubchem-sid": "add PubChem SIDs for tracers without CID (needs --matches)",
     "pubchem-synonyms": "add PubChem synonyms for each CID/SID",
     "target-ids": "translate target names into UniProt and Gene IDs (MyGene.info)",
+    "target-genes": "add Gene IDs and species for UniProt IDs (MyGene.info)",
     "radiopharm-ids": "add RadioPharm IDs (needs --candidates, optional --manual)",
     "radiopharm-data": "fill type, synonyms and targets from RadioPharm",
     "radiopharm-diseases": "one row per tracer and disease from RadioPharm",
 }
 
-# IDs are not numbers: pandas must not guess their type.
-# Int64 keeps them whole numbers even when some are missing (otherwise 5793 -> 5793.0).
-ID_TYPES = {"CID": "Int64", "SID": "Int64"}
+# Int64 keeps whole numbers even when some are missing (otherwise pandas makes 5793 -> 5793.0).
+INT_COLUMNS = {"CID": "Int64", "SID": "Int64", "Evidence Level": "Int64", "Year": "Int64"}
 
 # Commands that accept --manual, and the column the decisions overwrite.
 MANUAL_COLUMNS = {"pubchem-cid": "CID", "radiopharm-ids": "Radiopharm_ID"}
@@ -77,7 +77,7 @@ def main() -> None:
     if args.command == "radiopharmabank":  # reads several CSVs from a folder, not one CSV
         df = radiopharmabank.build_table(args.input, args.manual)
     else:
-        df = pd.read_csv(args.input, dtype=ID_TYPES)
+        df = pd.read_csv(args.input, dtype=INT_COLUMNS)
 
     if args.command in ("pubchem-cid", "pubchem-sid"):
         if not args.matches:
@@ -94,6 +94,8 @@ def main() -> None:
         df = synonyms.add_synonyms(df)
     elif args.command == "target-ids":
         df = targets.add_target_ids(df)
+    elif args.command == "target-genes":
+        df = targets.add_genes(df)
     elif args.command == "radiopharm-ids":
         if not args.candidates:
             parser.error("radiopharm-ids needs --candidates")
@@ -116,7 +118,7 @@ def main() -> None:
 
     # Again before saving, because a step may rebuild the table and lose the types.
     df = df.astype(
-        {column: t for column, t in ID_TYPES.items() if column in df.columns}
+        {column: t for column, t in INT_COLUMNS.items() if column in df.columns}
     )
     df.to_csv(args.output, index=False)
     log.info("Saved %d rows to %s", len(df), args.output)

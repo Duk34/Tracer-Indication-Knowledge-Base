@@ -1,4 +1,5 @@
-"""Translate target names (e.g. "PSMA", "SSTR") into UniProt and NCBI Gene IDs with MyGene.info."""
+"""Translate target names (e.g. "PSMA", "SSTR") into UniProt and NCBI Gene IDs with MyGene.info,
+or UniProt IDs into genes and species."""
 
 import logging
 import re
@@ -41,6 +42,13 @@ TARGET_ID_MAPPING = {
 UNIPROT_ID = r"[OPQ][0-9][A-Z0-9]{3}[0-9]"
 UNIPROT_URL = "https://www.uniprot.org/uniprotkb/{}/entry"
 GENE_URL = "https://www.ncbi.nlm.nih.gov/gene/{}"
+# NCBI taxonomy ID -> species name
+SPECIES = {
+    9606: "Homo sapiens",
+    10029: "Cricetulus griseus",
+    10090: "Mus musculus",
+    10116: "Rattus norvegicus",
+}
 
 
 def target_urls(protein_ids: object, gene_ids: object) -> str | None:
@@ -144,4 +152,60 @@ def add_target_ids(df: pd.DataFrame) -> pd.DataFrame:
 
     for name in dict.fromkeys(unresolved):
         log.warning("Unresolved target name: %s", name)
+    return df
+
+
+def find_genes(protein_ids: list[str]) -> dict[str, dict]:
+    """UniProt ID -> its MyGene entry (entrezgene, taxid). IDs without a gene are left out."""
+    hits = mygene.MyGeneInfo().querymany(
+        protein_ids,
+        scopes="uniprot",
+        fields="entrezgene,taxid,uniprot.Swiss-Prot",
+        species="all",
+        verbose=False,
+    )
+    genes = {}
+    for hit in hits:
+        if "entrezgene" not in hit:
+            continue
+        protein = hit["query"]
+        # Some proteins belong to two genes, e.g. P36544 to CHRNA7 and the fusion gene
+        # CHRFAM7A. Prefer the gene that has only this protein.
+        only_this = hit.get("uniprot", {}).get("Swiss-Prot") == protein
+        if protein not in genes or only_this:
+            genes[protein] = hit
+    return genes
+
+
+def add_genes(df: pd.DataFrame) -> pd.DataFrame:
+    """Fill "Target gene_ID" and "Target_species" from the UniProt IDs in "Target protein_ID"
+    and add links to both in "Source (URL)"."""
+    proteins = df["Target protein_ID"].map(lambda ids: ids.split(";"), na_action="ignore")
+    unique = sorted(proteins.explode().dropna().unique())
+    genes = find_genes(unique)
+
+    species = {}
+    for protein in unique:
+        if protein not in genes:
+            log.warning("No gene found for UniProt ID %s", protein)
+            continue
+        taxid = genes[protein]["taxid"]
+        species[protein] = SPECIES.get(taxid, f"taxid {taxid}")
+        if species[protein] != "Homo sapiens":
+            log.warning("Target %s is not human: %s", protein, species[protein])
+    gene_ids = {protein: gene["entrezgene"] for protein, gene in genes.items()}
+
+    def translate(mapping: dict[str, str]) -> pd.Series:
+        return proteins.map(
+            lambda ids: merge_ids(*(mapping.get(i) for i in ids)), na_action="ignore"
+        )
+
+    df["Target gene_ID"] = translate(gene_ids)
+    df["Target_species"] = translate(species)
+    df["Source (URL)"] = [
+        merge_ids(source, target_urls(protein, gene))
+        for source, protein, gene in zip(
+            df["Source (URL)"], df["Target protein_ID"], df["Target gene_ID"]
+        )
+    ]
     return df
