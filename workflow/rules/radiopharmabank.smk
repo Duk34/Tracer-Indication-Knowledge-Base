@@ -1,61 +1,26 @@
-rule rpb_download_csvs:
-    output:
-        "data/intermediate/radiopharma_general_information_of_TRP.csv",
-        "data/intermediate/radiopharma_reference_information_of_TRP.csv",
-        "data/intermediate/radiopharma_general_information_of_target.csv",
-        "data/intermediate/radiopharma_general_information_of_radionuclide.csv",
-        "data/intermediate/radiopharma_general_information_of_ligand.csv",
-        "data/intermediate/radiopharma_biological_activity_of_clinical_trail.csv",
-    log:
-        "logs/radiopharmabank/download_csvs.log",
-    shell:
-        "bash scripts/download_radiopharma.sh >{log} 2>&1"
+# Tracers from RadiopharmaBank (http://www.radiopharmabank.com), downloaded in download.smk
 
 
-rule rpb_from_downloaded_csvs:
+rule radiopharmabank_table:
     input:
-        "data/intermediate/radiopharma_general_information_of_TRP.csv",
-        "data/intermediate/radiopharma_reference_information_of_TRP.csv",
-        "data/intermediate/radiopharma_general_information_of_target.csv",
-        "data/intermediate/radiopharma_general_information_of_radionuclide.csv",
-        "data/intermediate/radiopharma_general_information_of_ligand.csv",
-        "data/intermediate/radiopharma_biological_activity_of_clinical_trail.csv",
+        expand(
+            "data/raw/radiopharmabank/{table}.csv",
+            table=config["sources"]["radiopharmabank"],
+        ),
     output:
-        "data/intermediate/radiopharma_tracers_from_downloaded_csvs.csv",
+        "data/intermediate/radiopharmabank/1_tracers.csv",
     log:
-        "logs/radiopharmabank/from_downloaded_csvs.log",
+        "logs/radiopharmabank/table.log",
     shell:
-        "python scripts/csv_from_downloaded_radiopharma_csvs.py >{log} 2>&1"
+        "tikb radiopharmabank data/raw/radiopharmabank {output} >{log} 2>&1"
 
 
-rule rpb_map_genes_species:
+rule radiopharmabank_genes:
     input:
-        "data/intermediate/radiopharma_tracers_from_downloaded_csvs.csv",
+        "data/intermediate/radiopharmabank/1_tracers.csv",
     output:
-        "data/intermediate/radiopharma_tracers_mapped_genes_species.csv",
+        "data/intermediate/radiopharmabank/2_genes.csv",
     log:
-        "logs/radiopharmabank/map_genes_species.log",
+        "logs/radiopharmabank/genes.log",
     shell:
         "python scripts/map_target_genes_and_species.py {input} {output} -m fill-missing >{log} 2>&1"
-
-
-rule rpb_normalize_tracer_names:
-    input:
-        "data/intermediate/radiopharma_tracers_mapped_genes_species.csv",
-    output:
-        "data/intermediate/radiopharma_tracers_normalized.csv",
-    log:
-        "logs/radiopharmabank/normalize_tracer_names.log",
-    shell:
-        "python scripts/normalize_tracer_names.py {input} {output} >{log} 2>&1"
-
-
-rule rpb_sort_rows:
-    input:
-        "data/intermediate/radiopharma_tracers_normalized.csv",
-    output:
-        "data/intermediate/radiopharma_tracers_sorted.csv",
-    log:
-        "logs/radiopharmabank/sort_rows.log",
-    shell:
-        "python scripts/sort_rows_by_tracer_entry.py {input} {output} >{log} 2>&1"

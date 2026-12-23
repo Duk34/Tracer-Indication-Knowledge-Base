@@ -14,8 +14,10 @@ from tikb.enrich import targets
 from tikb.enrich.pubchem import cid, names, sid, synonyms
 from tikb.enrich.radiopharm import data, diseases, ids
 from tikb.manual import apply_manual
+from tikb.sources import radiopharmabank
 
 COMMANDS = {
+    "radiopharmabank": "RadiopharmaBank CSV exports (INPUT is their folder) -> our scheme",
     "pubchem-cid": "add PubChem CIDs (needs --matches, optional --manual)",
     "pubchem-sid": "add PubChem SIDs for tracers without CID (needs --matches)",
     "pubchem-synonyms": "add PubChem synonyms for each CID/SID",
@@ -52,7 +54,7 @@ def main() -> None:
     subparsers = parser.add_subparsers(dest="command", required=True)
     for name, help_text in COMMANDS.items():
         sub = subparsers.add_parser(name, help=help_text)
-        sub.add_argument("input", help="input CSV")
+        sub.add_argument("input", help="input CSV (radiopharmabank: input folder)")
         sub.add_argument("output", help="output CSV")
         sub.add_argument(
             "--matches", help="CSV that shows which name spelling PubChem found"
@@ -69,7 +71,10 @@ def main() -> None:
     setup_logging()
     log.info("tikb %s: %s -> %s", args.command, args.input, args.output)
 
-    df = pd.read_csv(args.input, dtype=ID_TYPES)
+    if args.command == "radiopharmabank":  # reads several CSVs from a folder, not one CSV
+        df = radiopharmabank.build_table(args.input)
+    else:
+        df = pd.read_csv(args.input, dtype=ID_TYPES)
 
     if args.command in ("pubchem-cid", "pubchem-sid"):
         if not args.matches:
