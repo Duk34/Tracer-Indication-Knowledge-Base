@@ -16,7 +16,7 @@ log = logging.getLogger(__name__)
 TARGET_ID_MAPPING = {
     "AMPAR": {"protein": "P42261;P42262;P42263;P48058", "gene": "2890;2891;2892;2893"},
     "Aβ": {"protein": "P05067", "gene": "351"},
-    "CB1R/CB2R": {"protein": "P21554;P34972", "gene": "1268;1281"},
+    "CB1R/CB2R": {"protein": "P21554;P34972", "gene": "1268;1269"},
     "CD3": {"protein": "P04234;P07766;P09693", "gene": "915;916;917"},
     "CD8": {"protein": "P01732;P10966", "gene": "925;926"},
     "FAP": {"protein": "Q12884", "gene": "2191"},
@@ -27,7 +27,7 @@ TARGET_ID_MAPPING = {
     "Integrin": {"protein": "P06756;P05106", "gene": "3685;3690"},
     "MAGL": {"protein": "Q99685", "gene": "11343"},
     "Nectin-4": {"protein": "Q96NY8", "gene": "81607"},
-    "NTSR-1": {"protein": "P30989", "gene": "4914"},
+    "NTSR-1": {"protein": "P30989", "gene": "4923"},
     "PD-1": {"protein": "Q15116", "gene": "5133"},
     "PD-L1": {"protein": "Q9NZQ7", "gene": "29126"},
     "PSMA": {"protein": "Q04609", "gene": "2346"},
