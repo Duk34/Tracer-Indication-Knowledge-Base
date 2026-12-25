@@ -55,3 +55,17 @@ rule download_radiopharmabank:
         wget -nv "{params.url}" -O {output} 2>{log}
         sha256sum {output} >>{log}
         """
+
+
+rule download_imageable_genome:
+    output:
+        "data/raw/imageable_genome.xlsx",
+    log:
+        "logs/download/download_imageable_genome.log",
+    params:
+        url=config["sources"]["imageable_genome"],
+    shell:
+        """
+        wget -nv "{params.url}" -O {output} 2>{log}
+        sha256sum {output} >>{log}
+        """

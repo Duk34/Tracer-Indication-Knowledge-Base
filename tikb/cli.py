@@ -10,24 +10,30 @@ import logging
 
 import pandas as pd
 
+from tikb.duplicates import merge_duplicates
 from tikb.enrich import targets
 from tikb.enrich.pubchem import cid, names, sid, synonyms
 from tikb.enrich.radiopharm import data, diseases, ids
 from tikb.manual import apply_manual
+from tikb.sources import imageable_genome, radiopharmabank
 
 COMMANDS = {
+    "radiopharmabank": "RadiopharmaBank CSV exports (INPUT is their folder) -> our scheme (needs --manual)",
+    "imageable-genome": "Imageable Genome Excel file -> our scheme",
     "pubchem-cid": "add PubChem CIDs (needs --matches, optional --manual)",
     "pubchem-sid": "add PubChem SIDs for tracers without CID (needs --matches)",
     "pubchem-synonyms": "add PubChem synonyms for each CID/SID",
     "target-ids": "translate target names into UniProt and Gene IDs (MyGene.info)",
+    "target-genes": "add Gene IDs and species for UniProt IDs (MyGene.info)",
+    "target-proteins": "add UniProt IDs and species for human Gene IDs (MyGene.info)",
+    "merge-duplicates": "one row per tracer, target and disease",
     "radiopharm-ids": "add RadioPharm IDs (needs --candidates, optional --manual)",
     "radiopharm-data": "fill type, synonyms and targets from RadioPharm",
     "radiopharm-diseases": "one row per tracer and disease from RadioPharm",
 }
 
-# IDs are not numbers: pandas must not guess their type.
-# Int64 keeps them whole numbers even when some are missing (otherwise 5793 -> 5793.0).
-ID_TYPES = {"CID": "Int64", "SID": "Int64"}
+# Int64 keeps whole numbers even when some are missing (otherwise pandas makes 5793 -> 5793.0).
+INT_COLUMNS = {"CID": "Int64", "SID": "Int64", "Evidence Level": "Int64", "Year": "Int64"}
 
 # Commands that accept --manual, and the column the decisions overwrite.
 MANUAL_COLUMNS = {"pubchem-cid": "CID", "radiopharm-ids": "Radiopharm_ID"}
@@ -52,7 +58,7 @@ def main() -> None:
     subparsers = parser.add_subparsers(dest="command", required=True)
     for name, help_text in COMMANDS.items():
         sub = subparsers.add_parser(name, help=help_text)
-        sub.add_argument("input", help="input CSV")
+        sub.add_argument("input", help="input CSV (radiopharmabank: folder, imageable-genome: xlsx)")
         sub.add_argument("output", help="output CSV")
         sub.add_argument(
             "--matches", help="CSV that shows which name spelling PubChem found"
@@ -64,12 +70,21 @@ def main() -> None:
             "--candidates", help="CSV with RadioPharm hits to check by hand"
         )
     args = parser.parse_args()
-    if args.manual and args.command not in MANUAL_COLUMNS:
+    if args.command == "radiopharmabank":
+        if not args.manual:
+            parser.error("radiopharmabank needs --manual (corrected target IDs)")
+    elif args.manual and args.command not in MANUAL_COLUMNS:
         parser.error(f"{args.command} does not take --manual")
     setup_logging()
     log.info("tikb %s: %s -> %s", args.command, args.input, args.output)
 
-    df = pd.read_csv(args.input, dtype=ID_TYPES)
+    if args.command == "radiopharmabank":  # reads several CSVs from a folder, not one CSV
+        df = radiopharmabank.build_table(args.input, args.manual)
+    elif args.command == "imageable-genome":  # reads an Excel file
+        df = imageable_genome.build_table(args.input)
+    else:
+        # Gene IDs are text, because a cell can hold several ("915;916")
+        df = pd.read_csv(args.input, dtype={**INT_COLUMNS, "Target gene_ID": str})
 
     if args.command in ("pubchem-cid", "pubchem-sid"):
         if not args.matches:
@@ -86,6 +101,12 @@ def main() -> None:
         df = synonyms.add_synonyms(df)
     elif args.command == "target-ids":
         df = targets.add_target_ids(df)
+    elif args.command == "target-genes":
+        df = targets.add_genes(df)
+    elif args.command == "target-proteins":
+        df = targets.add_proteins(df)
+    elif args.command == "merge-duplicates":
+        df = merge_duplicates(df)
     elif args.command == "radiopharm-ids":
         if not args.candidates:
             parser.error("radiopharm-ids needs --candidates")
@@ -103,12 +124,12 @@ def main() -> None:
     elif args.command == "radiopharm-diseases":
         df = diseases.expand_diseases(df)
 
-    if args.manual:
+    if args.command in MANUAL_COLUMNS and args.manual:
         df = apply_manual(df, MANUAL_COLUMNS[args.command], args.manual)
 
     # Again before saving, because a step may rebuild the table and lose the types.
     df = df.astype(
-        {column: t for column, t in ID_TYPES.items() if column in df.columns}
+        {column: t for column, t in INT_COLUMNS.items() if column in df.columns}
     )
     df.to_csv(args.output, index=False)
     log.info("Saved %d rows to %s", len(df), args.output)
