@@ -3,6 +3,8 @@ configfile: "config/config.yaml"
 
 include: "rules/download.smk"
 include: "rules/radiopharm.smk"
+include: "rules/imageable_genome.smk"
+include: "rules/radiopharmabank.smk"
 include: "rules/kg.smk"
 
 
@@ -20,4 +22,6 @@ rule all:
             table=config["sources"]["radiopharmabank"],
         ),
         "data/processed/radiopharm_tracers.csv",
+        "data/processed/imageable_genome_tracers.csv",
+        "data/processed/radiopharmabank_tracers.csv",
         rules.kg_export.output,
