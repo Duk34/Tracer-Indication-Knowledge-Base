@@ -1,0 +1,14 @@
+name: Tests
+on: [push, pull_request]
+
+jobs:
+  workflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Snakemake dry run
+        run: uvx --python 3.11 snakemake@9.27.1 --dry-run
+      - name: Snakefile formatting
+        run: uvx --python 3.11 snakefmt@2.1.0 --check workflow
