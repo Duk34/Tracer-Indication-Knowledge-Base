@@ -1,9 +1,11 @@
-# Knowledge graph: pipeline table -> CSVs for Neo4j -> graph in a local Neo4j (Docker)
+# Knowledge graph: curated table -> CSVs for Neo4j -> graph in a local Neo4j (Docker)
 
 
+# The input is data/processed/radiopharm_tracers.csv after curation with curagent
+# (adds MONDO IDs and species). That step runs outside this workflow, so the file is in git.
 rule kg_export:
     input:
-        "data/processed/radiopharm_tracers.csv",
+        "kg/graph/radiopharm_tracers.csv",
     output:
         "data/kg/tracers.csv",
         "data/kg/targets.csv",
