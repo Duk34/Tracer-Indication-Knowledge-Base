@@ -10,6 +10,7 @@ import logging
 
 import pandas as pd
 
+from tikb import kg
 from tikb.duplicates import merge_duplicates
 from tikb.enrich import targets
 from tikb.enrich.pubchem import cid, names, sid, synonyms
@@ -30,6 +31,7 @@ COMMANDS = {
     "radiopharm-ids": "add RadioPharm IDs (needs --candidates, optional --manual)",
     "radiopharm-data": "fill type, synonyms and targets from RadioPharm",
     "radiopharm-diseases": "one row per tracer and disease from RadioPharm",
+    "kg-export": "write tracers, targets and indications CSVs for Neo4j into the OUTPUT folder",
 }
 
 # Int64 keeps whole numbers even when some are missing (otherwise pandas makes 5793 -> 5793.0).
@@ -59,7 +61,7 @@ def main() -> None:
     for name, help_text in COMMANDS.items():
         sub = subparsers.add_parser(name, help=help_text)
         sub.add_argument("input", help="input CSV (radiopharmabank: folder, imageable-genome: xlsx)")
-        sub.add_argument("output", help="output CSV")
+        sub.add_argument("output", help="output CSV (kg-export: output folder)")
         sub.add_argument(
             "--matches", help="CSV that shows which name spelling PubChem found"
         )
@@ -85,6 +87,10 @@ def main() -> None:
     else:
         # Gene IDs are text, because a cell can hold several ("915;916")
         df = pd.read_csv(args.input, dtype={**INT_COLUMNS, "Target gene_ID": str})
+
+    if args.command == "kg-export":  # writes three CSVs into a folder, not one CSV
+        kg.export(df, args.output)
+        return
 
     if args.command in ("pubchem-cid", "pubchem-sid"):
         if not args.matches:
