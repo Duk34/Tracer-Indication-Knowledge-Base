@@ -50,3 +50,19 @@ def merge_names(df: pd.DataFrame, path: str) -> pd.DataFrame:
     renamed = df["Tracer_ID"].isin(names.index)
     df = df.assign(Tracer_ID=df["Tracer_ID"].replace(names))
     return pd.concat([df[~renamed], df[renamed]], ignore_index=True)
+
+
+def clear_indications(df: pd.DataFrame, path: str) -> pd.DataFrame:
+    """Empty the disease columns of each tracer + disease pair listed as wrong in `path`.
+
+    The row itself stays: if it is the only one of the tracer, the tracer is not lost.
+    kg-export skips rows without a disease."""
+    wrong = pd.read_csv(path)
+    for tracer, disease, note in wrong[["Tracer_ID", "Disease name", "Note"]].itertuples(index=False):
+        rows = (df["Tracer_ID"] == tracer) & (df["Disease name"] == disease)
+        if not rows.any():
+            log.warning("Wrong indication %s / %s: not in the table", tracer, disease)
+            continue
+        df.loc[rows, ["Disease_ID", "Disease name", "Evidence Level", "Year"]] = pd.NA
+        log.info("Wrong indication removed: %s / %s (%s)", tracer, disease, note)
+    return df

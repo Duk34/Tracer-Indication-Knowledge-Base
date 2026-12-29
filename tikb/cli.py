@@ -15,7 +15,7 @@ from tikb.duplicates import merge_duplicates
 from tikb.enrich import targets
 from tikb.enrich.pubchem import cid, names, sid, synonyms
 from tikb.enrich.radiopharm import data, diseases, ids
-from tikb.manual import apply_manual, merge_names
+from tikb.manual import apply_manual, clear_indications, merge_names
 from tikb.sources import imageable_genome, radiopharmabank
 
 COMMANDS = {
@@ -32,6 +32,7 @@ COMMANDS = {
     "radiopharm-data": "fill type, synonyms and targets from RadioPharm",
     "radiopharm-diseases": "one row per tracer and disease from RadioPharm",
     "tracer-names": "one name for tracers that are listed under two (needs --manual)",
+    "wrong-indications": "remove tracer-disease pairs that are wrong (needs --manual)",
     "kg-export": "write tracers, targets and indications CSVs for Neo4j into the OUTPUT folder",
 }
 
@@ -42,7 +43,11 @@ INT_COLUMNS = {"CID": "Int64", "SID": "Int64", "Evidence Level": "Int64", "Year"
 MANUAL_COLUMNS = {"pubchem-cid": "CID", "radiopharm-ids": "Radiopharm_ID"}
 
 # Commands that cannot run without --manual, and what the file holds.
-NEEDS_MANUAL = {"radiopharmabank": "corrected target IDs", "tracer-names": "old and new names"}
+NEEDS_MANUAL = {
+    "radiopharmabank": "corrected target IDs",
+    "tracer-names": "old and new names",
+    "wrong-indications": "tracer-disease pairs to remove",
+}
 
 # Parent of all tikb loggers: the modules use logging.getLogger(__name__),
 # e.g. "tikb.enrich.targets", so their messages end up here too.
@@ -135,6 +140,8 @@ def main() -> None:
         df = diseases.expand_diseases(df)
     elif args.command == "tracer-names":
         df = merge_names(df, args.manual)
+    elif args.command == "wrong-indications":
+        df = clear_indications(df, args.manual)
 
     if args.command in MANUAL_COLUMNS and args.manual:
         df = apply_manual(df, MANUAL_COLUMNS[args.command], args.manual)

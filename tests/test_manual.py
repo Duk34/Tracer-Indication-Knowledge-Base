@@ -4,14 +4,15 @@ import pandas as pd
 import pytest
 
 from tikb.kg import target_table
-from tikb.manual import apply_manual, merge_names
+from tikb.manual import apply_manual, clear_indications, merge_names
 
 TESTS = Path(__file__).parent
 
 
 def read(path: str) -> pd.DataFrame:
     # Same column types as in tikb/cli.py
-    return pd.read_csv(TESTS / path, dtype={"CID": "Int64", "Target gene_ID": str})
+    types = {"CID": "Int64", "Evidence Level": "Int64", "Year": "Int64", "Target gene_ID": str}
+    return pd.read_csv(TESTS / path, dtype=types)
 
 
 # CID is a number column, Radiopharm_ID a text column; both must keep their type.
@@ -57,3 +58,23 @@ def test_merged_tracer_keeps_its_target():
     df = merge_names(read("data/tracer_names_table.csv"), TESTS / "data/manual_tracer_names.csv")
     targets = target_table(df)
     assert list(targets.loc[targets["tracer_id"] == "[18F]FDG", "readout_id"]) == ["uniprot:P11166"]
+
+
+def test_clear_indications(caplog):
+    """Cases in data/manual_wrong_indications.csv:
+
+    Capromab + Inflammatory bowel diseases  disease, evidence level and year are emptied; the
+                                            row stays, so that the tracer is never lost
+    Capromab + Stroke                       not in the table: a warning
+
+    Capromab's other disease and the other tracer with the same disease stay as they are.
+    """
+    df = clear_indications(
+        read("data/wrong_indications_table.csv"), TESTS / "data/manual_wrong_indications.csv"
+    )
+    expected = (TESTS / "exp_results/manual_wrong_indications.csv").read_text()
+    assert df.to_csv(index=False) == expected
+
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert len(warnings) == 1
+    assert "Stroke" in warnings[0]
