@@ -1,0 +1,5 @@
+Tracer_ID,Value,Note
+[18F]FDG,RP3IGA1M2Y,wrong ID in both rows
+[11C]PIB,RPDDDDDDDD,no ID found
+[11C]SB-13,,"checked, there is no ID"
+[68Ga]Unknown,RPEEEEEEEE,not in the table

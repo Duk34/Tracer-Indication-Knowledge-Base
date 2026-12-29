@@ -1,0 +1,6 @@
+tracer_id,radionuclide,modality,radiopharm_id,cid,type,source
+[68Ga]Ga-PSMA-11,68Ga,PET,RP1,111,peptide,https://radiopharm.idrblab.cn/data/drug?id=RP1
+[18F]FEPPA,18F,PET,,222,small molecule,
+[11C]Cocaine,11C,PET,,,small molecule,
+[18F]αvβ6-BP,18F,PET,RP2,,peptide,https://radiopharm.idrblab.cn/data/drug?id=RP2
+[99mTc]TcMDP,99mTc,SPECT,,,small molecule,

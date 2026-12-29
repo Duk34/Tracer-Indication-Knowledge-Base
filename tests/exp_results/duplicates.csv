@@ -1,0 +1,6 @@
+Tracer_ID,Synonyms,CID,Evidence Level,Target protein_ID,Target gene_ID,Disease name,Source (URL),Year
+[18F]FDG,FDG;18F-FDG;Fludeoxyglucose,68614,4,,,Stroke,https://example.org/1;https://example.org/3,2005
+[11C]PIB,,,2,P05067,351,Alzheimer disease,https://example.org/2,2004
+[18F]FDG,FDG,68614,3,,,Glioma,https://example.org/1,2012
+[11C]PIB,,,3,,,Alzheimer disease,https://example.org/4,2008
+[123I]MIBG,Iobenguane,111,1,P23975,6530;6531,,https://example.org/5,1999

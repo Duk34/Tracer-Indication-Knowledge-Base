@@ -1,0 +1,6 @@
+Tracer_ID,CID,Radiopharm_ID,Disease name
+[18F]FDG,111,RPAAAAAAAA,Stroke
+[18F]FDG,111,RPAAAAAAAA,Glioma
+[11C]PIB,,,Alzheimer disease
+[11C]SB-13,222,RPBBBBBBBB,Alzheimer disease
+[123I]MIBG,333,RPCCCCCCCC,Neuroblastoma

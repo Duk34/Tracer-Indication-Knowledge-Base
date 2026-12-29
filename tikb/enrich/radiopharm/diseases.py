@@ -22,7 +22,7 @@ def map_evidence_level(phase: object) -> int | None:
         return 1
     if "approved" in text or "approval" in text:
         return 4
-    if re.search(r"\bphase\s*(?:[i]+\b|[1-2]\b)", text):
+    if re.search(r"\bphase\s*(?:i{1,2}\b|[1-2]\b)", text):
         return 2
     if re.search(r"\b(?:phase\s*)?(?:3|4|iii|iv)\b", text):
         return 3
@@ -115,16 +115,20 @@ def expand_diseases(df: pd.DataFrame) -> pd.DataFrame:
                 evidence_level = map_evidence_level(indication.get("phase"))
                 key = (disease.casefold(), evidence_level)
                 urls = reference_urls(indication, refs)
+                # A year that is already in the table stays
+                year = extract_year(indication, refs) if pd.isna(row.get("Year")) else None
                 if key in seen:
-                    seen[key]["Source (URL)"] = merge_ids(seen[key]["Source (URL)"], *urls)
+                    old = seen[key]
+                    old["Source (URL)"] = merge_ids(old["Source (URL)"], *urls)
+                    if year is not None and (pd.isna(old["Year"]) or year < old["Year"]):
+                        old["Year"] = year
                     continue
 
                 new_row = row.to_dict()
                 new_row["Disease name"] = disease
                 new_row["Evidence Level"] = evidence_level
                 new_row["Source (URL)"] = merge_ids(row.get("Source (URL)"), *urls)
-                year = extract_year(indication, refs)
-                if pd.isna(row.get("Year")) and year is not None:
+                if year is not None:
                     new_row["Year"] = year
                 seen[key] = new_row
                 rows.append(new_row)

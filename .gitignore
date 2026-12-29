@@ -8,5 +8,5 @@ __pycache__/
 .idea
 logs/
 pdocs/
-data/
+/data/
 data_backup

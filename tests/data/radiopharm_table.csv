@@ -1,0 +1,5 @@
+Tracer_ID,Synonyms,Type,Evidence Level,Target protein_ID,Target gene_ID,Disease name,Source (URL),Year,Radiopharm_ID
+[68Ga]Ga-PSMA-11,PSMA-11,,,Q12884,,,https://example.org/1,,RPPSMA
+[123I]MIBG,,,,,,,,1999,RPMIBG
+[11C]SB-13,,Small molecule,3,,,Alzheimer disease,https://example.org/2,2004,
+[18F]Offline,,peptide,2,,,Glioma,,2010,RPOFFLINE

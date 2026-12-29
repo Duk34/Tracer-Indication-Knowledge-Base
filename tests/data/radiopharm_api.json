@@ -1,0 +1,74 @@
+{
+  "search/[68Ga]Ga-PSMA-11": [
+    {"drug_id": "RPNAME", "drug_name": "68Ga-PSMA-11", "nuclide_name": "68Ga"}
+  ],
+  "search/PSMA-11": [
+    {"drug_id": "RPNAME", "drug_name": "68Ga-PSMA-11", "nuclide_name": "68Ga"},
+    {"drug_id": "RPPSMA", "drug_name": "Gallium Ga-68 gozetotide", "nuclide_name": "68Ga"}
+  ],
+  "search/[123I]MIBG": [
+    {"drug_id": "RPWRONG", "drug_name": "Iobenguane", "nuclide_name": "131I"},
+    {"drug_id": "RPMIBG", "drug_name": "Iobenguane I-123", "nuclide_name": "123I"}
+  ],
+  "search/[11C]SB-13": [
+    {"drug_id": "RPSB21", "drug_name": "[11C]SB-216763", "nuclide_name": "11C"},
+    {"drug_id": "RPPS13", "drug_name": "11C-PS13", "nuclide_name": "11C"}
+  ],
+
+  "getDrugInfo/RPNAME": {"general_info": {"drug_id": "RPNAME", "cid": "222"}},
+  "getDrugInfo/RPPSMA": {
+    "general_info": {
+      "drug_id": "RPPSMA",
+      "drug_type": "Peptide-based RP",
+      "drug_name": "Gallium Ga-68 gozetotide",
+      "synonyms": "psma-11; Gozetotide",
+      "cid": "111",
+      "indication": [
+        {"clinical_indication": "Prostate cancer", "phase": "Approval", "indication_ref": ["https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/212642s000lbl.pdf"]},
+        {"clinical_indication": "Prostate cancer", "phase": "Phase 2", "indication_ref": ["11111111", "22222222"]},
+        {"clinical_indication": "prostate cancer", "phase": "Phase 1", "indication_ref": ["NCT00000001"]},
+        {"clinical_indication": "Glioma", "phase": "Preclinical", "indication_ref": ["https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm"]},
+        {"clinical_indication": "Glioma", "phase": "Preclinical", "indication_ref": ["44444444"]},
+        {"clinical_indication": "Breast cancer", "phase": "Preclinical", "indication_ref": ["55555555"]},
+        {"clinical_indication": "Breast cancer", "phase": "Preclinical", "indication_ref": ["66666666"]},
+        {"clinical_indication": "", "phase": "Phase 3", "indication_ref": []}
+      ],
+      "refs": {
+        "https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/212642s000lbl.pdf": {"title": "Drugs@FDA. 2020", "journal": ".", "year": ".", "pmid": ".", "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/212642s000lbl.pdf"},
+        "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm": {"title": "Drugs@FDA", "journal": ".", "year": ".", "pmid": ".", "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/wrong.pdf"},
+        "11111111": {"title": "A paper", "journal": "J Nucl Med", "year": "2018", "pmid": "11111111", "url": "."},
+        "22222222": {"title": "An older paper", "journal": "J Nucl Med", "year": "2016", "pmid": "22222222", "url": "."},
+        "NCT00000001": {"title": "A study", "journal": ".", "year": ".", "pmid": ".", "url": "https://clinicaltrials.gov/study/NCT00000001"},
+        "44444444": {"title": "A paper", "journal": "J Nucl Med", "year": "2003", "pmid": "44444444", "url": "."},
+        "55555555": {"title": "A paper", "journal": "J Nucl Med", "year": "2006", "pmid": "55555555", "url": "."},
+        "66666666": {"title": "A paper", "journal": "J Nucl Med", "year": "2001", "pmid": "66666666", "url": "."}
+      }
+    }
+  },
+  "getDrugInfo/RPMIBG": {
+    "general_info": {
+      "drug_id": "RPMIBG",
+      "drug_type": "Compound-based RP",
+      "drug_name": "Iobenguane I-123",
+      "indication": [
+        {"clinical_indication": "Neuroblastoma", "phase": "Phase 3", "indication_ref": ["33333333"]},
+        {"clinical_indication": "Neuroblastoma", "phase": "Phase 3", "indication_ref": ["77777777"]}
+      ],
+      "refs": {
+        "33333333": {"title": "A paper", "journal": "J Nucl Med", "year": "2005", "pmid": "33333333", "url": "."},
+        "77777777": {"title": "A paper", "journal": "J Nucl Med", "year": "1990", "pmid": "77777777", "url": "."}
+      }
+    }
+  },
+
+  "getDrugDescription/RPPSMA": {
+    "description_targets": [
+      {"target_id": "TA1", "target_info": {"target_id": "TA1", "target_name": "PSMA"}},
+      {"target_info": {"target_id": "TA2", "target_name": "SLC6A2"}}
+    ]
+  },
+  "getDrugDescription/RPMIBG": {"description_targets": []},
+
+  "getTarget/TA1": {"general_info": {"target_id": "TA1", "uniprot_id": "Q04609", "gene_id": "2346"}},
+  "getTarget/TA2": {"general_info": {"target_id": "TA2", "uniprot_id": "P23975", "gene_id": "6530"}}
+}

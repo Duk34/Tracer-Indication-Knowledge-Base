@@ -1,0 +1,8 @@
+Tracer_ID,Synonyms,Type,Evidence Level,Target protein_ID,Target gene_ID,Disease name,Source (URL),Year,Radiopharm_ID
+[68Ga]Ga-PSMA-11,PSMA-11,,4,Q12884,,Prostate cancer,https://example.org/1;https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/212642s000lbl.pdf,2020,RPPSMA
+[68Ga]Ga-PSMA-11,PSMA-11,,2,Q12884,,Prostate cancer,https://example.org/1;https://pubmed.ncbi.nlm.nih.gov/11111111/;https://pubmed.ncbi.nlm.nih.gov/22222222/;https://clinicaltrials.gov/study/NCT00000001,2016,RPPSMA
+[68Ga]Ga-PSMA-11,PSMA-11,,1,Q12884,,Glioma,https://example.org/1;https://pubmed.ncbi.nlm.nih.gov/44444444/,2003,RPPSMA
+[68Ga]Ga-PSMA-11,PSMA-11,,1,Q12884,,Breast cancer,https://example.org/1;https://pubmed.ncbi.nlm.nih.gov/55555555/;https://pubmed.ncbi.nlm.nih.gov/66666666/,2001,RPPSMA
+[123I]MIBG,,,3,,,Neuroblastoma,https://pubmed.ncbi.nlm.nih.gov/33333333/;https://pubmed.ncbi.nlm.nih.gov/77777777/,1999,RPMIBG
+[11C]SB-13,,Small molecule,3,,,Alzheimer disease,https://example.org/2,2004,
+[18F]Offline,,peptide,2,,,Glioma,,2010,RPOFFLINE
