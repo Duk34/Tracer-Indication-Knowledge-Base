@@ -1,0 +1,4 @@
+Tracer_ID,Radionuclide_ID,Candidate_ID,Candidate_name,Similarity,Link
+[11C]SB-13,11C,RPPS13,11C-PS13,0.75,https://radiopharm.idrblab.cn/data/drug?id=RPPS13
+[11C]SB-13,11C,RPSB21,[11C]SB-216763,0.67,https://radiopharm.idrblab.cn/data/drug?id=RPSB21
+[111In]In-RM2,111In,,,,

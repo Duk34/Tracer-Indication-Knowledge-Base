@@ -1,0 +1,5 @@
+tracer_id,disease_id,name,mondo_id,evidence_level,year,sources
+[68Ga]Ga-PSMA-11,MONDO:0008315,Prostate cancer,MONDO:0008315,4,2016,https://example.org/1;https://example.org/2
+[11C]Cocaine,bone scan,Bone Scan,,1,,
+[18F]αvβ6-BP,MONDO:0008315,Prostate cancer,MONDO:0008315,2,2021,
+[99mTc]TcMDP,bone scan,bone scan,,4,1990,https://example.org/4

@@ -1,0 +1,5 @@
+Tracer_ID,Synonyms,Type,Evidence Level,Target protein_ID,Target gene_ID,Disease name,Source (URL),Year,Radiopharm_ID
+[68Ga]Ga-PSMA-11,PSMA-11;Gozetotide,peptide,,Q12884;Q04609;P23975,2346;6530,,https://example.org/1;https://radiopharm.idrblab.cn/data/drug?id=RPPSMA;https://www.uniprot.org/uniprotkb/Q12884/entry;https://www.uniprot.org/uniprotkb/Q04609/entry;https://www.uniprot.org/uniprotkb/P23975/entry;https://www.ncbi.nlm.nih.gov/gene/2346;https://www.ncbi.nlm.nih.gov/gene/6530,,RPPSMA
+[123I]MIBG,,small molecule,,,,,https://radiopharm.idrblab.cn/data/drug?id=RPMIBG,1999,RPMIBG
+[11C]SB-13,,small molecule,3,,,Alzheimer disease,https://example.org/2,2004,
+[18F]Offline,,peptide,2,,,Glioma,https://radiopharm.idrblab.cn/data/drug?id=RPOFFLINE,2010,RPOFFLINE

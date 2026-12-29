@@ -1,0 +1,7 @@
+Tracer_ID,Type,CID,Modality,Radionuclide_ID,Evidence Level,Target protein_ID,Target gene_ID,Disease_ID,Disease name,Source (URL),Year,Radiopharm_ID
+[68Ga]Ga-PSMA-11,peptide,111,PET,68Ga,2,Q04609,2346,MONDO:0008315,Prostate cancer,https://radiopharm.idrblab.cn/data/drug?id=RP1;https://www.uniprot.org/uniprotkb/Q04609/entry;https://www.ncbi.nlm.nih.gov/gene/2346;https://example.org/1,2016,RP1
+[68Ga]Ga-PSMA-11,peptide,111,PET,68Ga,4,Q04609,2346,MONDO:0008315,Prostate carcinoma,https://radiopharm.idrblab.cn/data/drug?id=RP1;https://example.org/2,2020,RP1
+[18F]FEPPA,small molecule,222,PET,18F,,P30536;O76068,706,,,https://example.org/3,,
+[11C]Cocaine,small molecule,,PET,11C,1,P30874;P23975,6752;6530,,Bone Scan,,,
+[18F]αvβ6-BP,peptide,,PET,18F,2,Q9UKX5,,MONDO:0008315,Prostate cancer,https://radiopharm.idrblab.cn/data/drug?id=RP2,2021,RP2
+[99mTc]TcMDP,small molecule,,SPECT,99mTc,4,,,,bone scan ,https://example.org/4,1990,

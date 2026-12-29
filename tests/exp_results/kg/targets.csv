@@ -1,0 +1,7 @@
+tracer_id,readout_id,entrez_id
+[68Ga]Ga-PSMA-11,uniprot:Q04609,NCBIGene:2346
+[18F]FEPPA,uniprot:P30536,
+[18F]FEPPA,uniprot:O76068,
+[11C]Cocaine,uniprot:P30874,NCBIGene:6752
+[11C]Cocaine,uniprot:P23975,NCBIGene:6530
+[18F]αvβ6-BP,uniprot:Q9UKX5,
