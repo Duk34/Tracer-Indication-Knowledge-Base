@@ -33,3 +33,20 @@ def apply_manual(df: pd.DataFrame, column: str, path: str) -> pd.DataFrame:
             column, tracer, old, "none" if pd.isna(value) else value, note,
         )
     return df
+
+
+def merge_names(df: pd.DataFrame, path: str) -> pd.DataFrame:
+    """Give a tracer that is listed under two names one name (Tracer_ID -> Value in `path`).
+
+    The renamed rows move to the end: kg-export takes the target and CID from the first
+    row of a tracer, and that should be a row that had the kept name all along."""
+    names = pd.read_csv(path).set_index("Tracer_ID")["Value"]
+    for old, new in names.items():
+        count = (df["Tracer_ID"] == old).sum()
+        if count == 0:
+            log.warning("Manual name for %s: tracer is not in the table", old)
+        else:
+            log.info("Manual name: %s -> %s (%d rows)", old, new, count)
+    renamed = df["Tracer_ID"].isin(names.index)
+    df = df.assign(Tracer_ID=df["Tracer_ID"].replace(names))
+    return pd.concat([df[~renamed], df[renamed]], ignore_index=True)

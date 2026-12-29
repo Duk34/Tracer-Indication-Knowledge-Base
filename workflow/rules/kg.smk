@@ -1,11 +1,24 @@
-# Knowledge graph: curated table -> CSVs for Neo4j -> graph in a local Neo4j (Docker)
+# Knowledge graph: curated table -> one name per tracer -> CSVs for Neo4j -> graph in a local Neo4j (Docker)
 
 
 # The input is data/processed/radiopharm_tracers.csv after curation with curagent
 # (adds MONDO IDs and species). That step runs outside this workflow, so the file is in git.
+rule kg_tracer_names:
+    input:
+        table="kg/graph/radiopharm_tracers.csv",
+        # Checked by hand; a new decision reruns this rule and the ones after it.
+        manual="config/manual/tracer_names.csv",
+    output:
+        "data/intermediate/kg/1_tracer_names.csv",
+    log:
+        "logs/kg/tracer_names.log",
+    shell:
+        "tikb tracer-names {input.table} {output} --manual {input.manual} >{log} 2>&1"
+
+
 rule kg_export:
     input:
-        "kg/graph/radiopharm_tracers.csv",
+        rules.kg_tracer_names.output,
     output:
         "data/kg/tracers.csv",
         "data/kg/targets.csv",

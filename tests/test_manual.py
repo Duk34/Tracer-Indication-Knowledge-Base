@@ -3,13 +3,15 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from tikb.manual import apply_manual
+from tikb.kg import target_table
+from tikb.manual import apply_manual, merge_names
 
 TESTS = Path(__file__).parent
 
 
 def read(path: str) -> pd.DataFrame:
-    return pd.read_csv(TESTS / path, dtype={"CID": "Int64"})  # same type as in tikb/cli.py
+    # Same column types as in tikb/cli.py
+    return pd.read_csv(TESTS / path, dtype={"CID": "Int64", "Target gene_ID": str})
 
 
 # CID is a number column, Radiopharm_ID a text column; both must keep their type.
@@ -32,3 +34,26 @@ def test_apply_manual(column, file, caplog):
     warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
     assert len(warnings) == 1
     assert "[68Ga]Unknown" in warnings[0]
+
+
+def test_merge_names(caplog):
+    """Cases in data/manual_tracer_names.csv:
+
+    2-[18F]Fluoro-2-Deoxy-D-Glucose  gets the name [18F]FDG and moves behind the [18F]FDG row
+    [68Ga]Unknown                    not in the table: a warning, but no new row
+    """
+    df = merge_names(read("data/tracer_names_table.csv"), TESTS / "data/manual_tracer_names.csv")
+    expected = (TESTS / "exp_results/manual_tracer_names.csv").read_text()
+    assert df.to_csv(index=False) == expected
+
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert len(warnings) == 1
+    assert "[68Ga]Unknown" in warnings[0]
+
+
+def test_merged_tracer_keeps_its_target():
+    """kg-export reads the target from the first row of a tracer. The renamed row has none,
+    so it must not come first."""
+    df = merge_names(read("data/tracer_names_table.csv"), TESTS / "data/manual_tracer_names.csv")
+    targets = target_table(df)
+    assert list(targets.loc[targets["tracer_id"] == "[18F]FDG", "readout_id"]) == ["uniprot:P11166"]
