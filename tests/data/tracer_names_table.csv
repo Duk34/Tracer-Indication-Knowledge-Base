@@ -1,0 +1,4 @@
+Tracer_ID,CID,Target protein_ID,Target gene_ID,Disease name
+2-[18F]Fluoro-2-Deoxy-D-Glucose,68614,,,Stroke
+[18F]FDG,11469444,P11166,6513,Glioma
+[123I]MIBG,333,P23975,6530,Neuroblastoma

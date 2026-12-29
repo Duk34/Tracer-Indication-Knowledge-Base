@@ -1,0 +1,4 @@
+Tracer_ID,Disease_ID,Disease name,Evidence Level,Year
+[111In]Capromab pendetide,MONDO:0005265,Inflammatory bowel diseases,4,1996
+[111In]Capromab pendetide,MONDO:0004956,Metastatic prostate cancer,2,
+[99mTc]Exametazime,MONDO:0005265,Inflammatory bowel diseases,4,1988
