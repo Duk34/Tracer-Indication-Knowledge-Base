@@ -1,0 +1,5 @@
+Tracer_ID,Value,Note
+[18F]FDG,68614,wrong CID in both rows
+[11C]PIB,444,no CID found
+[11C]SB-13,,"checked, there is no CID"
+[68Ga]Unknown,555,not in the table
