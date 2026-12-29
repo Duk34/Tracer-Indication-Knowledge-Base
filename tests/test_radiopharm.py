@@ -70,7 +70,8 @@ def test_expand_diseases():
     """Cases in data/radiopharm_table.csv:
 
     [68Ga]Ga-PSMA-11  one row per disease and evidence level; phase 1 and 2 are the same level;
-                      earliest year of the references; the FDA search page is no evidence
+                      earliest year of all references, also if the disease is listed twice;
+                      the FDA search page is no evidence
     [123I]MIBG        a year that is already in the table stays
     [11C]SB-13        no RadioPharm ID: the row is kept
     [18F]Offline      RadioPharm does not answer: the row is kept
@@ -84,7 +85,8 @@ def test_expand_diseases():
 
 @pytest.mark.parametrize(
     "phase, level",
-    [  # all phases that RadioPharm uses for our tracers
+    [
+        # All phases that RadioPharm uses for our tracers
         ("Approval", 4),
         ("Phase 4", 3),
         ("Phase 3", 3),
@@ -94,6 +96,13 @@ def test_expand_diseases():
         ("Phase 1", 2),
         ("Preclinical", 1),
         ("Clinical Trial", None),
+        # Roman numerals
+        ("Phase I", 2),
+        ("Phase II", 2),
+        ("Phase II/III", 2),
+        ("Phase III", 3),
+        ("Phase IV", 3),
+        # Missing
         (None, None),
     ],
 )

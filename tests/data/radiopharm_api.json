@@ -28,6 +28,9 @@
         {"clinical_indication": "Prostate cancer", "phase": "Phase 2", "indication_ref": ["11111111", "22222222"]},
         {"clinical_indication": "prostate cancer", "phase": "Phase 1", "indication_ref": ["NCT00000001"]},
         {"clinical_indication": "Glioma", "phase": "Preclinical", "indication_ref": ["https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm"]},
+        {"clinical_indication": "Glioma", "phase": "Preclinical", "indication_ref": ["44444444"]},
+        {"clinical_indication": "Breast cancer", "phase": "Preclinical", "indication_ref": ["55555555"]},
+        {"clinical_indication": "Breast cancer", "phase": "Preclinical", "indication_ref": ["66666666"]},
         {"clinical_indication": "", "phase": "Phase 3", "indication_ref": []}
       ],
       "refs": {
@@ -35,7 +38,10 @@
         "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm": {"title": "Drugs@FDA", "journal": ".", "year": ".", "pmid": ".", "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/wrong.pdf"},
         "11111111": {"title": "A paper", "journal": "J Nucl Med", "year": "2018", "pmid": "11111111", "url": "."},
         "22222222": {"title": "An older paper", "journal": "J Nucl Med", "year": "2016", "pmid": "22222222", "url": "."},
-        "NCT00000001": {"title": "A study", "journal": ".", "year": ".", "pmid": ".", "url": "https://clinicaltrials.gov/study/NCT00000001"}
+        "NCT00000001": {"title": "A study", "journal": ".", "year": ".", "pmid": ".", "url": "https://clinicaltrials.gov/study/NCT00000001"},
+        "44444444": {"title": "A paper", "journal": "J Nucl Med", "year": "2003", "pmid": "44444444", "url": "."},
+        "55555555": {"title": "A paper", "journal": "J Nucl Med", "year": "2006", "pmid": "55555555", "url": "."},
+        "66666666": {"title": "A paper", "journal": "J Nucl Med", "year": "2001", "pmid": "66666666", "url": "."}
       }
     }
   },
@@ -45,10 +51,12 @@
       "drug_type": "Compound-based RP",
       "drug_name": "Iobenguane I-123",
       "indication": [
-        {"clinical_indication": "Neuroblastoma", "phase": "Phase 3", "indication_ref": ["33333333"]}
+        {"clinical_indication": "Neuroblastoma", "phase": "Phase 3", "indication_ref": ["33333333"]},
+        {"clinical_indication": "Neuroblastoma", "phase": "Phase 3", "indication_ref": ["77777777"]}
       ],
       "refs": {
-        "33333333": {"title": "A paper", "journal": "J Nucl Med", "year": "2005", "pmid": "33333333", "url": "."}
+        "33333333": {"title": "A paper", "journal": "J Nucl Med", "year": "2005", "pmid": "33333333", "url": "."},
+        "77777777": {"title": "A paper", "journal": "J Nucl Med", "year": "1990", "pmid": "77777777", "url": "."}
       }
     }
   },
